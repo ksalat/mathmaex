@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Interaktiver Funktionsplotter und Mathe-Trainer für Schule und Studium.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1a1a1a">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%232c3e50%22/><path d=%22M15 85 L85 85 M15 85 L15 15%22 stroke=%22white%22 stroke-width=%225%22/><path d=%22M15 85 Q 50 10 85 50%22 stroke=%22%23e67e22%22 stroke-width=%225%22 fill=%22none%22/></svg>">
+    <title>MathMäx: Dein Mathe-Super-Tool</title>
+    <style>
+        :root { --p: #e67e22; --s: #3498db; --l3: #9b59b6; --l4: #1abc9c; --bg: #1a1a1a; --pan: #2d2d2d; --txt: #eee; --ok: #27ae60; --err: #e74c3c; }
+        
+        /* Light Mode Variablen */
+        body.light { --bg: #f0f2f5; --pan: #ffffff; --txt: #333; }
+        body.light input { background: #fff; color: #333; border: 1px solid #ccc; }
+        body.light .welcome-box { background: #fff; border-color: var(--p); color: #333; }
+        body.light .welcome-title { background: #f9f9f9; }
+        body.light .g-item { background: rgba(0,0,0,0.05); }
+        body.light th, body.light td { border-color: #ccc; }
+
+        * { -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--txt); padding: 20px; margin: 0; user-select: none; -webkit-user-select: none; }
+        input { user-select: text; -webkit-user-select: text; }
+        .wrapper { max-width: 1200px; margin: auto; }
+        
+        .header-box { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .mode-switch { background: var(--pan); padding: 10px; border-radius: 20px; cursor: pointer; border: 1px solid var(--s); font-size: 0.8em; user-select: none; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+
+        /* Obere Kurzanleitung */
+        .guide { background: #2c3e50; border-left: 5px solid var(--p); padding: 15px; border-radius: 12px; margin-bottom: 20px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+        .g-item { background: rgba(255,255,255,0.05); padding: 10px; border-radius: 8px; font-size: 0.85em; }
+
+        /* Eingabefelder */
+        .ctrl { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; background: var(--pan); padding: 20px; border-radius: 12px; border: 2px solid var(--p); margin-bottom: 15px; }
+        .btn-swap { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #222; border: 2px solid #555; color: white; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.2em; display: flex; justify-content: center; align-items: center; z-index: 5; box-shadow: 0 4px 8px rgba(0,0,0,0.5); transition: 0.3s; padding-bottom: 2px; }
+        .btn-swap:hover { background: var(--p); border-color: var(--p); transform: translate(-50%, -50%) rotate(180deg); }
+        .l-cfg { background: #333; padding: 15px; border-radius: 8px; border-left: 5px solid var(--p); }
+        .l-cfg.blue { border-left-color: var(--s); }
+        .l-cfg.purple { border-left-color: var(--l3); }
+        .l-cfg.teal { border-left-color: var(--l4); }
+        .i-row { display: flex; gap: 8px; justify-content: center; margin-top: 10px; align-items: flex-end; }
+        input { width: 60px; padding: 8px; background: #444; color: white; border: 1px solid #666; border-radius: 5px; text-align: center; }
+        .op-input { width: 35px; padding: 8px 0; font-weight: bold; }
+
+        .btn-group { display: flex; justify-content: center; gap: 15px; margin-bottom: 20px; }
+        .btn-act { color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: transform 0.1s; font-size: 0.9em; }
+        .btn-act:hover { transform: translateY(-2px); }
+        .btn-reset { background: var(--err); }
+        .btn-rnd { background: #9b59b6; }
+
+        /* Main Layout */
+        .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+        .cv-box { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); position: relative; }
+        .f-disp { background: #222; border-radius: 10px; padding: 15px; margin-bottom: 15px; font-family: monospace; }
+
+        .work { background: var(--pan); padding: 20px; border-radius: 12px; border: 1px dashed var(--s); margin-bottom: 20px; }
+        
+        /* Wissens-Tabs */
+        .kb { background: var(--pan); border-radius: 12px; padding: 20px; border: 1px solid #444; }
+        .t-nav { display: flex; gap: 5px; margin-bottom: 15px; border-bottom: 2px solid #444; padding-bottom: 10px; flex-wrap: wrap; }
+        .t-btn { background: #444; color: white; border: none; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.75em; }
+        .t-btn.active { background: var(--p); font-weight: bold; }
+        .t-cont { display: none; line-height: 1.7; font-size: 0.9em; }
+        .t-cont.active { display: block; }
+        b { color: var(--p); }
+        .t-cont .step { margin-bottom: 12px; }
+        .t-cont code { background: #111; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+
+        .opt-mode { display:flex; justify-content:space-between; align-items:center; margin:10px 0; background: #333; padding: 8px; border-radius: 6px; }
+        .opt-mode label { cursor: pointer; font-size: 0.85em; }
+        .opt-mode input { accent-color: var(--p); vertical-align: middle; margin-right: 5px; }
+        input.error { border-color: var(--err); background: rgba(231, 76, 60, 0.2); color: #ff8a80; }
+        #quiz-panel { display:none; background:#2c3e50; padding:15px; border-radius:8px; margin-bottom:20px; border-left: 5px solid #f39c12; }
+
+        /* Tabelle Styles */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9em; }
+        th, td { border: 1px solid #555; padding: 6px; text-align: center; }
+        th { background: rgba(0,0,0,0.2); color: var(--p); }
+
+        .btn-clear { background: #444; color: #aaa; border: 1px solid #555; padding: 5px 10px; border-radius: 4px; cursor: pointer; transition: 0.2s; }
+        .btn-clear:hover { background: var(--err); color: white; border-color: var(--err); }
+
+        /* Turbo Bar */
+        .turbo-bar { background: #222; padding: 15px; border-radius: 12px; border: 1px solid #444; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 15px; }
+        .turbo-bar input { flex: 1; text-align: left; padding-left: 10px; font-family: monospace; font-size: 1.1em; }
+
+        /* Welcome Box */
+        .welcome-box { background: #2c3e50; border: 2px solid var(--p); border-radius: 12px; margin-bottom: 20px; overflow: hidden; }
+        .welcome-title { padding: 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: bold; background: rgba(255,255,255,0.05); }
+        .welcome-title:hover { background: rgba(255,255,255,0.1); }
+        .welcome-content { display: none; padding: 15px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.9em; line-height: 1.6; }
+        .welcome-content.show { display: block; }
+        .welcome-content ul { padding-left: 20px; margin: 10px 0; }
+        .welcome-content li { margin-bottom: 5px; }
+        .welcome-content code { background: #111; padding: 2px 6px; border-radius: 4px; font-family: monospace; color: var(--p); }
+
+        /* Handy-Optimierung */
+        @media (max-width: 800px) {
+            body { padding: 10px; }
+            .grid { grid-template-columns: 1fr; }
+            .ctrl { grid-template-columns: 1fr; gap: 30px; }
+            .guide { grid-template-columns: 1fr; }
+            .btn-swap { top: 48%; } /* Button etwas verschieben damit er nicht im Weg ist */
+            canvas { width: 100%; height: auto; } /* Canvas passt sich an */
+        }
+
+        /* Lernkarten / Accordion */
+        .collapsible {
+            background: #444;
+            color: var(--txt);
+            cursor: pointer;
+            padding: 15px;
+            width: 100%;
+            border: none;
+            text-align: left;
+            outline: none;
+            font-size: 1em;
+            margin-top: 10px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            border-left: 3px solid transparent;
+        }
+        .collapsible:hover, .collapsible.active { background: #555; }
+        .collapsible.active { border-left-color: var(--p); }
+        .collapsible-content {
+            padding: 0 18px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background-color: #222;
+            border-radius: 0 0 5px 5px;
+        }
+        body.light .collapsible { background: #e9e9e9; }
+        body.light .collapsible:hover, body.light .collapsible.active { background: #ddd; }
+        body.light .collapsible-content { background: #f9f9f9; }
+
+        /* Hilfe-Links */
+        .help-link {
+            cursor: pointer;
+            font-size: 0.9em;
+            background: #555;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            transition: 0.2s;
+        }
+        .help-link:hover { background: var(--p); transform: scale(1.1); }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="header-box">
+        <h1 style="color: var(--p); margin: 0; font-size: 1.5em;">🚀 MathMäx</h1>
+        <div class="mode-switch" onclick="document.body.classList.toggle('light')">🌓 Modus wechseln</div>
+    </div>
+    <div class="welcome-box">
+        <div class="welcome-title" onclick="document.getElementById('welcomeContent').classList.toggle('show')">
+            <span>👋 Hey Leute! Erstmal lesen? (Hier klicken für die Anleitung)</span>
+            <span>▼</span>
+        </div>
+        <div id="welcomeContent" class="welcome-content show">
+            <p>Damit Mathe-Hausaufgaben nicht mehr in Frust ausarten, ist hier dein persönlicher Assistent! 🥳 <b>Das Wichtigste in Kürze:</b></p>
+            <ul>
+                <li><b>Turbo-Eingabe:</b> Tippe eine komplette Formel wie <code>2x^2 - 4x + 1</code> in die ⚡ Turbo-Leiste und weise sie einer Linie zu.</li>
+                <li><b>Formen verstehen:</b> Die bunten Felder oben steuern deine Linien. Spiele mit den Werten für <b>a, b, c, d</b> und sieh live, was passiert!</li>
+                <li><b>Hilfe in den Tabs:</b> Jeder Tab unten (🟢 Formen, ✖ Treffpunkt, etc.) erklärt dir ein Thema Schritt für Schritt. Klick dich durch!</li>
+                <li><b>Textaufgaben lösen:</b> Im Tab "✖ Treffpunkt" gibt es einen Assistenten, der dir bei Taxi- oder Handy-Aufgaben hilft und einen Antwortsatz schreibt.</li>
+                <li><b>Profi-Tricks:</b> Die App versteht Brüche (<code>1/2</code>), Wurzeln (<code>sqrt(9)</code>) und sogar Formeln in Scheitelpunktform (<code>2(x-3)^2+4</code>).</li>
+            </ul>
+            <p><small>⚠️ <b>Tipp:</b> Ihr könnt Punkt (0.5) oder Komma (0,5) nutzen! Beides funktioniert. 😎</small></p>
+        </div>
+    </div>
+    <div class="guide">
+        <div class="g-item"><b>Gerade:</b> Nur c & d nutzen (a/b=0). c=Steigung, d=Y-Achse.</div>
+        <div class="g-item"><b>Parabel:</b> b nutzen. Minus = Berg, Plus = Tal (Lächeln).</div>
+        <div class="g-item"><b>S-Form:</b> Nutze a für x³. Erzeugt Wellenbewegungen.</div>
+    </div>
+
+    <div class="turbo-bar">
+        <b style="color:#f1c40f">⚡ Turbo-Eingabe:</b>
+        <input type="text" id="polyIn" placeholder="z.B. 2x^2 - 4x + 1" onkeydown="if(event.key==='Enter') applyPoly(1)">
+        <button class="btn-act" style="background:var(--p); padding:5px 10px; font-size:0.8em;" onclick="applyPoly(1)">L1</button>
+        <button class="btn-act" style="background:var(--s); padding:5px 10px; font-size:0.8em;" onclick="applyPoly(2)">L2</button>
+        <button class="btn-act" style="background:var(--l3); padding:5px 10px; font-size:0.8em;" onclick="applyPoly(3)">L3</button>
+        <button class="btn-act" style="background:var(--l4); padding:5px 10px; font-size:0.8em;" onclick="applyPoly(4)">L4</button>
+        <button class="btn-clear" onclick="document.getElementById('polyIn').value=''" title="Eingabe löschen">🧹</button>
+    </div>
+
+    <div class="ctrl">
+        <button class="btn-swap" onclick="swapLines()" title="Werte tauschen">⇄</button>
+        <div class="l-cfg">
+            <div style="display:flex; justify-content: space-between; align-items: center;">
+                <b style="color:var(--p)">Linie 1 (Orange)</b>
+                <span class="help-link" onclick="showHelp('t_cards', 0)" title="Hilfe zu den Eingabefeldern">❓</span>
+            </div>
+            <div class="i-row">
+                <div><label style="font-size:0.7em;display:block;visibility:hidden">y</label><b style="padding:9px 0; display:block;">y</b></div>
+                <div><label style="font-size:0.7em;display:block;visibility:hidden">op</label><input type="text" id="op1" value="=" oninput="draw()" class="op-input" title="Operator (=, <, >, <=, >=)"></div>
+                <div><label style="font-size:0.7em;display:block" title="Der 'Wellen-Macher'. Erzeugt eine S-Kurve.">x³ (a)</label><input type="text" id="a1" value="0" oninput="draw()" title="Der 'Wellen-Macher'. Erzeugt eine S-Kurve." onfocus="clearIfZero(this)" onblur="restoreIfEmpty(this)"></div>
+                <div><label style="font-size:0.7em;display:block" title="Der 'Bogen-Macher'. Erzeugt eine Parabel (U-Form).">x² (b)</label><input type="text" id="b1" value="0" oninput="draw()" title="Der 'Bogen-Macher'. Erzeugt eine Parabel (U-Form)." onfocus="clearIfZero(this)" onblur="restoreIfEmpty(this)"></div>
+                <div><label style="font-size:0.7em;display:block">x (c)</label><input type="text" id="c1" value="0" oninput="draw()" title="Lineare Steigung" onfocus="clearIfZero(this)" onblur="restoreIfEmpty(this)"></div>
+                <div><label style="font-size:0.7em;display:block">Zahl (d)</label><input type="text" id="d1" value="0" oninput="draw()" title="Y-Achsenabschnitt (Startwert)" onfocus="clearIfZero(this)" onblur="restoreIfEmpty(this)"></div>
+            </div>
+            <div style="font-size: 0.75em; color: #aaa; text-align: center; margin-top: 8px;">
+                Operator: =, &gt;, &lt;, &gt;=, &lt;=
+            </div>
+        </div>
+        <div class="l-cfg blue">
+            <div style="display:flex; justify-content: space-between; align-items: center;">
+                <b style="color:var(--s)">Linie 2 (Blau)</b>
+                <span class="help-link" onclick="showHelp('t_cards', 0)" title="Hilfe zu den Eingabefeldern">❓</span>
+            </div>
+            <div class="i-row">
+                <div><label style="font-size:0.7em;display:block;visibility:hidden">y</label><b style="padding:9px 0; display:block;">y</b></div>
+                <div><label style="font-size:0.7em;display:block;visibility:hidden">op</label><input type="text" id="op2" value="=" oninput="draw()" class="op-input" title="Operator (=, <, >, <=, >=)"></div>
+                <div><label style="font-size:0.7em;display:block" title="Der 'Wellen-Macher'. Erzeugt eine S-Kurve.">x³ (a)</label><input type="text" id="a2" value="0" oninput="draw()" title="Der 'Wellen-Macher'. Erzeugt eine S-Kurve." onfocus="clearIfZero(this)" onblur="restoreIfEmpty(this)"></div>
+                <div><label style="font-size:0.7em;display:block" title="Der 'Bogen-Macher'. Erzeugt eine Parabel (U-Form).">x² (b)</label><input type="text" id="b2" value="0" oninput="draw()" title="Der 'Bogen-Macher'. Erzeugt eine Parabel (U-Form)." onfocus="clearIfZero(this)" onblur="restoreIfEmpty(this)"></div>
+                <div><label style="font-size:0.7em;display:block">x (c)</label><input type="text" id="c2" value="0" oninput="draw()" title="Lineare Steigung" onfocus="clearIfZero(this)" onblur="restoreIfEmpty(this)"></div>
+                <div><label style="font-size:0.7em;display:block">Zahl (d)</label><input type="text" id="d2" value="0" oninput="draw()" title="Y-Achsenabschnitt" onfocus="clearIfZero(this)" onblur="restoreIfEmpty(this)"></div>
+            </div>
+            <div style="font-size: 0.75em; color: #aaa; text-align: center; margin-top: 8px;">
+                Operator: =, &gt;, &lt;, &gt;=, &lt;=
+            </div>
+        </div>
+        <div class="l-cfg purple">
+            <div style="display:flex; justify-content: space-between; align-items: center;">
+                <b style="color:var(--l3)">Linie 3 (Lila)</b>
+                <span class="help-link" onclick="showHelp('t_cards', 0)" title="Hilfe zu den Eingabefeldern">❓</span>
+            </div>
+            <div class="i-row">
+                <div><label style="font-size:0.7em;display:block;visibility:hidden">y</label><b style="padding:9px 0; display:block;">y</b></div>
+                <div><label style="font-size:0.7em;display:block;visibility:hidden">op</label><input type="text" id="op3" value="=" oninput="draw()" class="op-input" title="Operator (=, <, >, <=, >=)"></div>
+                <div><label style="font-size:0.7em;display:block" title="Der 'Wellen-Macher'. Erzeugt eine S-Kurve.">x³ (a)</label><input type="text" id="a3" value="0" oninput="draw()" title="Der 'Wellen-Macher'. Erzeugt eine S-Kurve." onfocus="clearIfZero(this)" onblur="restoreIfEmpty(this)"></div>
+                <div><label style="font-size:0.7em;display:block" title="Der 'Bogen-Macher'. Erzeugt eine Parabel (U-Form).">x² (b)</label><input type="text" id="b3" value="0" oninput="draw()" title="Der 'Bogen-Macher'. Erzeugt eine Parabel (U-Form)." onfocus="clearIfZero(this)" onblur="restoreIfEmpty(this)"></div>
+                <div><label style="font-size:0.7em;display:block">x (c)</label><input type="text" id="c3" value="0" oninput="draw()" title="Lineare Steigung" onfocus="clearIfZero(this)" onblur="restoreIfEmpty(this)"></div>
+                <div><label style="font-size:0.7em;display:block">Zahl (d)</label><input type="text" id="d3" value="0" oninput="draw()" title="Y-Achsenabschnitt" onfocus="clearIfZero(this)" onblur="restoreIfEmpty(this)"></div>
+            </div>
+            <div style="font-size: 0.75em; color: #aaa; text-align: center; margin-top: 8px;">
+                Operator: =, &gt;, &lt;, &gt;=, &lt;=
+            </div>
+        </div>
+        <div class="l-cfg teal">
+            <div style="display:flex; justify-content: space-between; align-items: center;">
+                <b style="color:var(--l4)">Linie 4 (Türkis)</b>
+                <span class="help-link" onclick="showHelp('t_cards', 0)" title="Hilfe zu den Eingabefeldern">❓</span>
+            </div>
+            <div class="i-row">
+                <div><label style="font-size:0.7em;display:block;visibility:hidden">y</label><b style="padding:9px 0; display:block;">y</b></div>
+                <div><label style="font-size:0.7em;display:block;visibility:hidden">op</label><input type="text" id="op4" value="=" oninput="draw()" class="op-input" title="Operator (=, <, >, <=, >=)"></div>
+                <div><label style="font-size:0.7em;display:block" title="Der 'Wellen-Macher'. Erzeugt eine S-Kurve.">x³ (a)</label><input type="text" id="a4" value="0" oninput="draw()" title="Der 'Wellen-Macher'. Erzeugt eine S-Kurve." onfocus="clearIfZero(this)" onblur="restoreIfEmpty(this)"></div>
+                <div><label style="font-size:0.7em;display:block" title="Der 'Bogen-Macher'. Erzeugt eine Parabel (U-Form).">x² (b)</label><input type="text" id="b4" value="0" oninput="draw()" title="Der 'Bogen-Macher'. Erzeugt eine Parabel (U-Form)." onfocus="clearIfZero(this)" onblur="restoreIfEmpty(this)"></div>
+                <div><label style="font-size:0.7em;display:block">x (c)</label><input type="text" id="c4" value="0" oninput="draw()" title="Lineare Steigung" onfocus="clearIfZero(this)" onblur="restoreIfEmpty(this)"></div>
+                <div><label style="font-size:0.7em;display:block">Zahl (d)</label><input type="text" id="d4" value="0" oninput="draw()" title="Y-Achsenabschnitt" onfocus="clearIfZero(this)" onblur="restoreIfEmpty(this)"></div>
+            </div>
+            <div style="font-size: 0.75em; color: #aaa; text-align: center; margin-top: 8px;">
+                Operator: =, &gt;, &lt;, &gt;=, &lt;=
+            </div>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn-act btn-reset" onclick="resetAllLines()">🧹 Reset</button>
+        <select id="quizType" class="btn-act" style="background:#444; border:1px solid #666; padding:8px;">
+            <option value="mix">🎲 Mix</option>
+            <option value="lin">📏 Lineare</option>
+            <option value="par">∪ Parabeln</option>
+            <option value="ineq">🐊 Ungleichungen</option>
+        </select>
+        <button class="btn-act btn-rnd" onclick="randomTask()">🎲 Zufalls-Aufgabe</button>
+        <button class="btn-act" style="background:#f39c12;" onclick="showSolution()">👁️ Lösung</button>
+        <button class="btn-act" style="background:#3498db;" onclick="shareLink()">🔗 Teilen</button>
+    </div>
+
+    <div id="quiz-panel">
+        <b id="quiz-label" style="color:#f39c12">✍️ Dein Ergebnis:</b>
+        <div style="display:flex; gap:10px; margin-top:10px; align-items:center;">
+            x: <input type="text" id="quizX" style="width:50px;">
+            y: <input type="text" id="quizY" style="width:50px;">
+            <button onclick="checkQuiz()" class="btn-act" style="background:#27ae60; padding:5px 15px; font-size:0.8em;">Prüfen</button>
+        </div>
+        <div id="quiz-msg" style="margin-top:10px; font-weight:bold; min-height:20px;"></div>
+    </div>
+
+    <div class="grid">
+        <div class="cv-box">
+            <div style="position:absolute; top:70px; right:35px; display:flex; gap:5px; z-index:10;">
+                <button onclick="zoom(0.8)" style="background:rgba(255,255,255,0.15); color:white; border:1px solid rgba(255,255,255,0.3); border-radius:4px; cursor:pointer; width:30px; font-weight:bold;" title="Zoom raus">-</button>
+                <button onclick="zoom(1.2)" style="background:rgba(255,255,255,0.15); color:white; border:1px solid rgba(255,255,255,0.3); border-radius:4px; cursor:pointer; width:30px; font-weight:bold;" title="Zoom rein">+</button>
+            </div>
+            <button onclick="exportCSV()" style="position:absolute; top:32px; right:165px; background:rgba(255,255,255,0.15); color:white; border:1px solid rgba(255,255,255,0.3); padding:5px 10px; border-radius:4px; cursor:pointer; font-size:0.8em; transition:0.2s;">📊 CSV Export</button>
+            <button onclick="saveCanvas()" style="position:absolute; top:32px; right:35px; background:rgba(255,255,255,0.15); color:white; border:1px solid rgba(255,255,255,0.3); padding:5px 10px; border-radius:4px; cursor:pointer; font-size:0.8em; transition:0.2s;">💾 Bild speichern</button>
+            <div class="f-disp">
+                <div id="textL1" style="color:var(--p)">L1</div>
+                <div id="textL2" style="color:var(--s)">L2</div>
+                <div id="textL3" style="color:var(--l3)">L3</div>
+                <div id="textL4" style="color:var(--l4)">L4</div>
+            </div>
+            <canvas id="cv" width="500" height="500"></canvas>
+            <div id="intersects" style="margin-top:10px; padding:10px; background:#f0f0f0; border-radius:5px; color:#333; font-size:0.9em; border-left: 4px solid #9b59b6;">Schnittpunkte: -</div>
+            <div id="angle-info" style="margin-top:5px; padding:10px; background:#f0f0f0; border-radius:5px; color:#333; font-size:0.9em; border-left: 4px solid #f1c40f;">Winkel: -</div>
+            <div id="roots" style="margin-top:5px; padding:10px; background:#f0f0f0; border-radius:5px; color:#333; font-size:0.9em; border-left: 4px solid #27ae60;">Nullstellen: -</div>
+            <div id="extrema-info" style="margin-top:5px; padding:10px; background:#f0f0f0; border-radius:5px; color:#333; font-size:0.9em; border-left: 4px solid #e74c3c;">Extrempunkte: -</div>
+            <div id="inflection-info" style="margin-top:5px; padding:10px; background:#f0f0f0; border-radius:5px; color:#333; font-size:0.9em; border-left: 4px solid #d35400;">Wendepunkte: -</div>
+            <div id="area-info" style="margin-top:5px; padding:10px; background:#f0f0f0; border-radius:5px; color:#333; font-size:0.9em; border-left: 4px solid #1abc9c;">Fläche: -</div>
+        </div>
+
+        <div class="side">
+            <div class="work">
+                <div style="display:flex; justify-content: space-between; align-items: center;">
+                    <h3>🔄 Profi-Umrechner (mit 🐊)</h3>
+                    <span class="help-link" onclick="showHelp('t_cards', 4)" title="Wie funktioniert das?">❓</span>
+                </div>
+                <p style="font-size:0.75em; margin-bottom:10px;">Gib es so ein, wie es in der Aufgabe steht!</p>
+                <div style="display:flex; gap:5px; justify-content:center; align-items:center;">
+                    <input type="text" id="sX" value="-10"> x 
+                    <input type="text" id="sSign" value=">"> 
+                    <input type="text" id="sY" value="2"> y + 
+                    <input type="text" id="sR" value="0">
+                    <button class="btn-clear" onclick="['sX','sY','sR'].forEach(id=>document.getElementById(id).value='0'); document.getElementById('sSign').value='>'; document.getElementById('out').style.display='none';" title="Reset">🧹</button>
+                </div>
+                <button style="width:100%; background:var(--ok); color:white; border:none; padding:10px; border-radius:5px; cursor:pointer; margin-top:10px;" onclick="solveSmart()">Berechnen & Krokodil drehen</button>
+                <div id="out" style="display:none; margin-top:10px; color:#0f0; background:#000; padding:12px; font-family:monospace; border-radius:4px;"></div>
+            </div>
+
+            <div class="kb">
+                <div class="t-nav">
+                    <button class="t-btn active" onclick="tab('t_basics')">🟢 Formen</button>
+                    <button class="t-btn" onclick="tab('t_params')">🎛️ Die Regler</button>
+                    <button class="t-btn" onclick="tab('t_intersect')">✖ Treffpunkt</button>
+                    <button class="t-btn" onclick="tab('t_roots')">📍 Anker & Null</button>
+                    <button class="t-btn" onclick="tab('t_croc')">🐊 Krokodil</button>
+                    <button class="t-btn" onclick="tab('t_pro')">💡 Tipps & Tricks</button>
+                    <button class="t-btn" onclick="tab('t_optim')">📈 Optimierung</button>
+                    <button class="t-btn" onclick="tab('t_hack')">🔢 Bruch-Tricks</button>
+                    <button class="t-btn" onclick="tab('t_binom_all')">📦 Binome</button>
+                    <button class="t-btn" onclick="tab('t_check')">🧐 Schnittpunkt-Check</button>
+                    <button class="t-btn" onclick="tab('t_dist')">📏 Abstand</button>
+                    <button class="t-btn" onclick="tab('t_integral')">∫ Integral</button>
+                    <button class="t-btn" onclick="tab('t_pq')">🧮 p-q-Formel</button>
+                    <button class="t-btn" onclick="tab('t_abc')">🌟 abc-Formel</button>
+                    <button class="t-btn" onclick="tab('t_table')">📊 Tabelle</button>
+                    <button class="t-btn" onclick="tab('t_geo')">📐 Geometrie</button>
+                    <button class="t-btn" onclick="tab('t_cards')">🎓 Lernkarten</button>
+                    <button class="t-btn" onclick="tab('t_physics')">🍎 Freier Fall</button>
+                </div>
+
+                <div id="t_basics" class="t-cont active">
+                    <h3>Welche Form ist das?</h3>
+                    <p>Stell dir vor, du schaltest die Regler (a, b, c) einzeln an:</p>
+                    <ul style="padding-left:20px; margin:0;">
+                        <li style="margin-bottom:8px;"><b>Die Rampe (Gerade):</b> Nur <code>c</code> und <code>d</code> sind an. Eine gerade Linie. Perfekt für gleichmäßiges Wachstum.</li>
+                        <li style="margin-bottom:8px;"><b>Die Schüssel (Parabel):</b> Regler <code>b</code> ist an (x²). Sieht aus wie ein U.
+                            <br><i>Positiv (+):</i> Lachender Mund (U).
+                            <br><i>Negativ (-):</i> Trauriger Mund (∩).</li>
+                        <li><b>Die Welle (Kubisch):</b> Regler <code>a</code> ist an (x³). Sieht aus wie ein S. Geht von ganz unten nach ganz oben (oder umgekehrt).</li>
+                    </ul>
+                </div>
+
+                <div id="t_params" class="t-cont">
+                    <h3>Was machen die Buchstaben?</h3>
+                    <p>Jeder Buchstabe verändert die Kurve auf eine bestimmte Weise:</p>
+                    <ul style="padding-left:20px; margin:0;">
+                        <li style="margin-bottom:8px;"><b>d (Der Aufzug):</b> Schiebt die ganze Linie einfach hoch oder runter. Veränderst du d, fährt die Linie Fahrstuhl.</li>
+                        <li style="margin-bottom:8px;"><b>c (Die Steigung):</b> Bei Geraden: Geh 1 Schritt nach rechts. Musst du <code>c</code> Schritte hoch? Das ist die Steigung.</li>
+                        <li style="margin-bottom:8px;"><b>b (Die Krümmung):</b> Macht die Parabel enger (große Zahl) oder weiter (kleine Zahl).</li>
+                    </ul>
+                </div>
+
+                <div id="t_intersect" class="t-cont">
+                    <h3>Schnittpunkt berechnen</h3>
+                    
+                    <!-- Textaufgaben Assistent -->
+                    <div style="margin-bottom:15px; border:1px solid #444; border-radius:8px; overflow:hidden;">
+                        <div onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display==='block'?'none':'block'" style="background:#2c3e50; padding:10px; cursor:pointer; font-weight:bold; display:flex; justify-content:space-between; align-items:center;">
+                            <span>📝 Textaufgabe-Assistent (Klick)</span> <span style="font-size:0.8em">▼</span>
+                        </div>
+                        <div style="display:none; padding:15px; background:#222; border-top:1px solid #444;">
+                            <p style="margin-top:0; font-size:0.9em; color:#ccc;">Vergleiche zwei Angebote (z.B. Handytarife, Taxis).</p>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+                                <div style="background:rgba(230,126,34,0.1); padding:8px; border-radius:4px; border-left:3px solid var(--p);">
+                                    <b style="color:var(--p); font-size:0.9em;">Angebot 1</b><br>
+                                    <input type="text" id="wp_n1" placeholder="Name (z.B. Taxi A)" style="width:100%; margin:5px 0; box-sizing:border-box; text-align:left; background:#333;">
+                                    <div style="display:flex; gap:5px; align-items:center; margin-bottom:5px;"><span style="font-size:0.8em; width:50px;">Start €:</span><input type="text" id="wp_d1" placeholder="d" style="width:100%;"></div>
+                                    <div style="display:flex; gap:5px; align-items:center;"><span style="font-size:0.8em; width:50px;">Pro x:</span><input type="text" id="wp_c1" placeholder="c" style="width:100%;"></div>
+                                </div>
+                                <div style="background:rgba(52,152,219,0.1); padding:8px; border-radius:4px; border-left:3px solid var(--s);">
+                                    <b style="color:var(--s); font-size:0.9em;">Angebot 2</b><br>
+                                    <input type="text" id="wp_n2" placeholder="Name (z.B. Taxi B)" style="width:100%; margin:5px 0; box-sizing:border-box; text-align:left; background:#333;">
+                                    <div style="display:flex; gap:5px; align-items:center; margin-bottom:5px;"><span style="font-size:0.8em; width:50px;">Start €:</span><input type="text" id="wp_d2" placeholder="d" style="width:100%;"></div>
+                                    <div style="display:flex; gap:5px; align-items:center;"><span style="font-size:0.8em; width:50px;">Pro x:</span><input type="text" id="wp_c2" placeholder="c" style="width:100%;"></div>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+                                <span style="font-size:0.9em;">Einheit (z.B. km, Min):</span>
+                                <input type="text" id="wp_u" value="km" style="width:60px;">
+                            </div>
+                            <button onclick="solveWordProblem()" style="width:100%; background:var(--ok); color:white; border:none; padding:10px; border-radius:5px; cursor:pointer; font-weight:bold;">🚀 Lösen & Erklären</button>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:5px; margin-bottom:15px; background:#333; padding:5px; border-radius:8px;">
+                        <button onclick="setCalcMode('equal')" id="btn_equal" style="flex:1; border:none; padding:8px 4px; border-radius:5px; cursor:pointer; font-weight:bold; background:var(--p); color:white; font-size:0.9em;">Gleichsetzen</button>
+                        <button onclick="setCalcMode('subst')" id="btn_subst" style="flex:1; border:none; padding:8px 4px; border-radius:5px; cursor:pointer; font-weight:bold; background:transparent; color:#aaa; font-size:0.9em;">Einsetzen</button>
+                        <button onclick="setCalcMode('add')" id="btn_add" style="flex:1; border:none; padding:8px 4px; border-radius:5px; cursor:pointer; font-weight:bold; background:transparent; color:#aaa; font-size:0.9em;">Addition</button>
+                    </div>
+                    <p id="calcIntro">Beim <b>Gleichsetzungsverfahren</b> setzen wir beide Terme gleich (L1 = L2), da beide gleich y sind.</p>
+                    <div id="calcOut" style="background:#000; color:#0f0; padding:10px; border-radius:5px; font-family:monospace; font-size:0.85em;">Nur für Geraden verfügbar.</div>
+                </div>
+
+                <div id="t_roots" class="t-cont">
+                    <h3>Anker & Nullstellen</h3>
+                    <p><b>Y-Achse (Der Start):</b><br>
+                    Schau einfach auf Feld <b>d</b> (die Zahl ganz hinten). Genau dort schneidet die Linie die senkrechte Achse.</p>
+                    
+                    <p><b>X-Achse (Der Boden / Nullstellen):</b><br>
+                    Hier ist die Höhe Null. Die Linie landet auf dem Boden.</p>
+                    <p><i>Trick für Geraden:</i> Nimm <b>d</b>, dreh das Vorzeichen um (aus + wird -) und teile durch <b>c</b>.<br>
+                    Beispiel: <code>2x - 4</code> ➝ Rechne: +4 geteilt durch 2 = 2. Die Nullstelle ist bei 2.</p>
+                </div>
+
+                <div id="t_croc" class="t-cont">
+                    <h3>Krokodil-Fütterung 🐊</h3>
+                    <p>Tippe das Krokodil direkt vor die Zahl (z.B. <code>>2</code>), um Bereiche zu färben:</p>
+                    <ul style="padding-left:20px; margin:0;">
+                        <li style="margin-bottom:8px;"><b>Maul nach links ( > ):</b> Färbt den Bereich <b>OBEN</b>.</li>
+                        <li style="margin-bottom:8px;"><b>Maul nach rechts ( < ):</b> Färbt den Bereich <b>UNTEN</b>.</li>
+                        <li><b>Mit Strich ( >= ):</b> Die Linie gehört dazu (durchgezogen).<br><b>Ohne Strich ( > ):</b> Die Linie ist verboten (gestrichelt).
+                        </li>
+                    </ul>
+                    <p style="margin-top:10px; border-top:1px solid #555; padding-top:10px;"><b>⚠️ Achtung bei Minus:</b><br>
+                    Wenn du beim Umstellen durch eine <b>negative Zahl</b> teilst, dreht sich das Krokodil um! (z.B. aus <code>&lt;</code> wird <code>&gt;</code>). Unser Umrechner macht das automatisch.</p>
+                </div>
+
+                <div id="t_pro" class="t-cont">
+                    <h3>Tipps, Tricks & Wurzeln</h3>
+                    
+                    <p><b>1. Wurzeln (sqrt):</b><br>
+                    <code>sqrt</code> ist Englisch für "Square Root" (Quadratwurzel).<br>
+                    Du kannst <code>sqrt(9)</code> oder jetzt auch <b>deutsch</b> <code>wurzel(9)</code> eingeben.<br>
+                    <i>Ergebnis:</i> Das Programm rechnet automatisch 3.</p>
+
+                    <p><b>2. Der Päckchen-Trick (Binome):</b><br>
+                    Für <code>(x + 3)²</code> füllst du die Felder so:</p>
+                    <ul style="padding-left:20px; margin:0;">
+                        <li>1. <b>Feld b (x²):</b> Immer eine <code>1</code>.</li>
+                        <li>2. <b>Feld c (x):</b> Zahl verdoppeln (3 * 2 = <code>6</code>).</li>
+                        <li>3. <b>Feld d (Zahl):</b> Zahl mal sich selbst (3 * 3 = <code>9</code>).</li>
+                    </ul>
+                    <p><i>Ergebnis:</i> x² + 6x + 9</p>
+                </div>
+
+                <div id="t_optim" class="t-cont">
+                    <h3>Lineare Optimierung (Min/Max)</h3>
+                    <p>Finde die beste Lösung für ein Problem mit Regeln (z.B. maximaler Gewinn, minimale Kosten).</p>
+                    <p><b>Beispiel: Handy-Werkstatt</b><br>
+                    Maximaler Gewinn mit Displays (x) und Akkus (y).</p>
+                    <ul style="padding-left:20px; margin:0; font-family:monospace; font-size:0.9em;">
+                        <li>Regel 1 (Zeit): <code>2x + 1y &le; 8</code></li>
+                        <li>Regel 2 (Lager): <code>1x + 1y &le; 5</code></li>
+                        <li>Gewinn-Formel: <code>G = 50x + 30y</code></li>
+                    </ul>
+                    <p><b>So geht's im Tool:</b></p>
+                    <ol style="padding-left:20px; margin:0; font-size:0.9em;">
+                        <li><b>Stelle die Regeln nach y um:</b><br>
+                        Regel 1 ➝ <code>y &le; -2x + 8</code> (Linie 1)<br>
+                        Regel 2 ➝ <code>y &le; -1x + 5</code> (Linie 2)</li>
+                        <li>Gib dies oben ein. Der Bereich, wo sich die Farben mischen, ist dein Lösungsraum.</li>
+                        <li><b>Finde die Eckpunkte</b> dieses Bereichs (A, B, C, D) und setze sie in die Gewinn-Formel ein. Der höchste Wert gewinnt!</li>
+                    </ol>
+                    <div style="background:#222; padding:15px; border-radius:8px; margin-top:15px; border:1px solid #444;">
+                        <b style="color:#f1c40f">🚀 Zielfunktion-Rechner</b>
+                        <div class="opt-mode">
+                            <label><input type="radio" name="optMode" value="max" checked> Maximieren</label>
+                            <label><input type="radio" name="optMode" value="min"> Minimieren</label>
+                        </div>
+                        <div style="margin-top:10px; background:#222; padding:8px; border-radius:6px; border:1px solid #444;">
+                            <label style="font-size: 0.85em; cursor:pointer;">
+                                <input type="checkbox" id="optInteger" style="vertical-align: middle; margin-right: 5px; accent-color: var(--p);">
+                                Nur ganzzahlige Lösungen (z.B. für Stückzahlen)
+                            </label>
+                        </div>
+                        <p style="font-size:0.85em; margin:5px 0 10px;">Gib hier deine Zielformel ein (z.B. 50x + 30y):</p>
+                        <div style="display:flex; align-items:center; gap:5px; margin-bottom:10px;">
+                            <span style="font-weight:bold; color:#f1c40f">Z = </span>
+                            <input type="text" id="optX" value="50" style="width:40px; text-align:center;"> x + 
+                            <input type="text" id="optY" value="30" style="width:40px; text-align:center;"> y
+                        </div>
+                        <button onclick="calcOptimum()" style="width:100%; background:#f1c40f; color:#000; border:none; padding:8px; border-radius:5px; cursor:pointer; font-weight:bold;">Besten Punkt finden</button>
+                        <div id="optOut" style="margin-top:10px; font-family:monospace; color:#fff; font-size:0.9em;"></div>
+                    </div>
+                </div>
+
+                <div id="t_hack" class="t-cont">
+                    <h3>🔢 Bruch-Tricks (Tippen statt Rechnen)</h3>
+                    
+                    <div class="step">
+                        <b>Wurzel-Trick:</b> Keine Lust auf das Wurzel-Zeichen? Tipp einfach <code>^0.5</code> hinter eine Zahl. 
+                        Beispiel: <code>16^0.5</code> ergibt 4.
+                    </div>
+
+                    <div class="step">
+                        <b>Bruch-Eingabe:</b> Du kannst direkt <code>22/7</code> oder auch <code>8 3/8</code> tippen. 
+                        Die App rechnet das für dich aus.
+                    </div>
+
+                    <div class="step">
+                        <b>Komma-Schutz:</b> Die App macht aus <code>0,5</code> automatisch <code>0.5</code>. 
+                        Der Punkt ist wichtig!
+                    </div>
+
+                    <div class="step">
+                        <b>Hoch-Zahlen:</b> Mit dem Dach <code>^</code> kannst du jede Power nutzen (z.B. <code>x^2</code>).
+                    </div>
+                </div>
+
+                <div id="t_binom_all" class="t-cont">
+                    <h3>Die 3 Binom-Formeln auf einen Blick</h3>
+                    <div class="step">
+                        <b>1. Formel (x+b)²:</b> Feld c = doppelte Zahl | Feld d = Zahl² (positiv)
+                    </div>
+                    <div class="step">
+                        <b>2. Formel (x-b)²:</b> Feld c = doppelte Zahl (negativ) | Feld d = Zahl² (positiv)
+                    </div>
+                    <div class="step">
+                        <b>3. Formel (x+b)(x-b):</b> Feld c = 0 | Feld d = Zahl² (negativ)
+                    </div>
+                    <p><i>Merke: "Zahl²" heißt einfach Zahl mal sich selbst.</i></p>
+                </div>
+
+                <div id="t_check" class="t-cont">
+                    <h3>🧐 Warum sieht der Schnittpunkt "falsch" aus?</h3>
+                    <p>Oft treffen sich Linien an Stellen, die man nicht erwartet. So prüfst du das:</p>
+                    
+                    <div class="step">
+                        <b>Beispiel aus deinem Screenshot:</b><br>
+                        L1: <code>y = -2x - 1</code> | L2: <code>y = -1x - 3</code>
+                    </div>
+                    
+                    <div class="step">
+                        <b>1. Rechnerisch prüfen:</b><br>
+                        Setze beide gleich: <code>-2x - 1 = -1x - 3</code>.<br>
+                        Löse nach x auf → <b>x = 2</b>.<br>
+                        Setze x in L1 ein: <code>-2*(2) - 1 = -5</code> → <b>y = -5</b>.
+                    </div>
+
+                    <div class="step">
+                        <b>2. Grafisch prüfen:</b><br>
+                        Gehe auf der x-Achse zu <b>2</b> und auf der y-Achse zu <b>-5</b>. 
+                        Genau dort muss der lila Punkt sitzen!
+                    </div>
+                    
+                    <p><i>Tipp: Wenn die Linien sehr steil sind, wirkt der Punkt oft "verschoben". Verlasse dich auf das Gitter!</i></p>
+                </div>
+
+                <div id="t_dist" class="t-cont">
+                    <h3>Abstand zweier Punkte</h3>
+                    <p>Gib die Koordinaten ein, um die Entfernung (Luftlinie) zu berechnen:</p>
+                    <div style="display:flex; gap:5px; align-items:center; margin-bottom:5px;">
+                        <b style="width:30px;">P1:</b> x <input type="text" id="dx1" style="width:40px" value="0"> y <input type="text" id="dy1" style="width:40px" value="0">
+                    </div>
+                    <div style="display:flex; gap:5px; align-items:center; margin-bottom:10px;">
+                        <b style="width:30px;">P2:</b> x <input type="text" id="dx2" style="width:40px" value="0"> y <input type="text" id="dy2" style="width:40px" value="0">
+                    </div>
+                    <div style="display:flex; gap:5px;">
+                        <button onclick="calcDist()" style="flex:1; background:var(--s); color:white; border:none; padding:8px; border-radius:5px; cursor:pointer; font-weight:bold;">Alles berechnen</button>
+                        <button class="btn-clear" onclick="['dx1','dy1','dx2','dy2'].forEach(id=>document.getElementById(id).value='0'); document.getElementById('distOut').innerHTML='';" title="Reset">🧹</button>
+                    </div>
+                    <div id="distOut" style="margin-top:10px; background:#222; padding:10px; border-radius:5px; font-family:monospace;"></div>
+                </div>
+
+                <div id="t_integral" class="t-cont">
+                    <h3>Analysis (Integral & Ableitung)</h3>
+                    <p>Berechne Fläche, Stammfunktion und Ableitung:</p>
+                    <div style="margin-bottom:10px;">
+                        <label>Wähle Linie:</label>
+                        <select id="intLine" style="background:#444; color:white; border:1px solid #666; padding:5px; border-radius:4px;">
+                            <option value="0">Linie 1 (Orange)</option>
+                            <option value="1">Linie 2 (Blau)</option>
+                            <option value="2">Linie 3 (Lila)</option>
+                            <option value="3">Linie 4 (Türkis)</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+                        Start (x1): <input type="text" id="intStart" value="0" style="width:50px">
+                        Ende (x2): <input type="text" id="intEnd" value="2" style="width:50px">
+                        <button class="btn-clear" onclick="document.getElementById('intStart').value='0'; document.getElementById('intEnd').value='2'; document.getElementById('intOut').innerHTML='';" title="Reset">🧹</button>
+                    </div>
+                    <button onclick="calcIntegralManual()" style="width:100%; background:var(--s); color:white; border:none; padding:8px; border-radius:5px; cursor:pointer; font-weight:bold;">Analysieren & Zeichnen</button>
+                    <div id="intOut" style="margin-top:10px; background:#222; padding:10px; border-radius:5px; font-family:monospace;"></div>
+                </div>
+
+                <div id="t_pq" class="t-cont">
+                    <h3>Nullstellen mit p-q-Formel</h3>
+                    <p>Löse <code>x² + px + q = 0</code>.</p>
+                    <button onclick="importPQ()" style="width:100%; background:#444; color:#ccc; border:1px solid #666; padding:5px; border-radius:4px; margin-bottom:10px; cursor:pointer; font-size:0.85em;">📥 Werte von Linie 1 (Orange) holen</button>
+                    <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+                        <span style="font-weight:bold;">x² + </span>
+                        <input type="text" id="pq_p" style="width:50px" placeholder="p"> x + 
+                        <input type="text" id="pq_q" style="width:50px" placeholder="q"> = 0
+                        <button class="btn-clear" onclick="document.getElementById('pq_p').value=''; document.getElementById('pq_q').value=''; document.getElementById('pqOut').innerHTML='';" title="Reset">🧹</button>
+                    </div>
+                    <button onclick="calcPQ()" style="width:100%; background:var(--s); color:white; border:none; padding:8px; border-radius:5px; cursor:pointer; font-weight:bold;">Berechnen</button>
+                    <div id="pqOut" style="margin-top:10px; background:#222; padding:10px; border-radius:5px; font-family:monospace;"></div>
+                </div>
+
+                <div id="t_abc" class="t-cont">
+                    <h3>Nullstellen mit Mitternachtsformel</h3>
+                    <p>Löse <code>ax² + bx + c = 0</code> (abc-Formel).</p>
+                    <button onclick="importABC()" style="width:100%; background:#444; color:#ccc; border:1px solid #666; padding:5px; border-radius:4px; margin-bottom:10px; cursor:pointer; font-size:0.85em;">📥 Werte von Linie 1 (Orange) holen</button>
+                    <div style="display:flex; gap:5px; align-items:center; margin-bottom:10px;">
+                        <input type="text" id="abc_a" style="width:40px" placeholder="a"> x² + 
+                        <input type="text" id="abc_b" style="width:40px" placeholder="b"> x + 
+                        <input type="text" id="abc_c" style="width:40px" placeholder="c"> = 0
+                        <button class="btn-clear" onclick="['abc_a','abc_b','abc_c'].forEach(id=>document.getElementById(id).value=''); document.getElementById('abcOut').innerHTML='';" title="Reset">🧹</button>
+                    </div>
+                    <button onclick="calcABC()" style="width:100%; background:var(--s); color:white; border:none; padding:8px; border-radius:5px; cursor:pointer; font-weight:bold;">Berechnen</button>
+                    <div id="abcOut" style="margin-top:10px; background:#222; padding:10px; border-radius:5px; font-family:monospace;"></div>
+                </div>
+
+                <div id="t_table" class="t-cont">
+                    <h3>Wertetabelle konfigurieren</h3>
+                    <div style="display:flex; gap:5px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
+                        Start: <input type="text" id="tblStart" value="-5" style="width:35px">
+                        Ende: <input type="text" id="tblEnd" value="5" style="width:35px">
+                        Schritt: <input type="text" id="tblStep" value="1" style="width:35px">
+                        <button class="btn-clear" onclick="document.getElementById('tblStart').value='-5'; document.getElementById('tblEnd').value='5'; document.getElementById('tblStep').value='1'; updateTable();" title="Reset">🧹</button>
+                    </div>
+                    <div style="display:flex; gap:10px; margin-bottom:15px;">
+                        <button onclick="updateTable()" style="flex:1; background:var(--s); color:white; border:none; padding:8px; border-radius:5px; cursor:pointer; font-weight:bold;">🔄 Aktualisieren</button>
+                        <button onclick="exportTableCSV()" style="flex:1; background:#27ae60; color:white; border:none; padding:8px; border-radius:5px; cursor:pointer; font-weight:bold;">📥 CSV</button>
+                    </div>
+                    <div style="overflow-x:auto; max-height:300px;">
+                        <table id="valTable"></table>
+                    </div>
+                </div>
+
+                <div id="t_geo" class="t-cont">
+                    <h3>Schnittwinkel berechnen</h3>
+                    <p>Winkel zwischen zwei Steigungen (m1, m2):</p>
+                    <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+                        m1: <input type="text" id="geo_m1" style="width:40px" value="0">
+                        m2: <input type="text" id="geo_m2" style="width:40px" value="0">
+                        <button class="btn-clear" onclick="document.getElementById('geo_m1').value='0'; document.getElementById('geo_m2').value='0'; document.getElementById('geoAngleOut').innerHTML='';" title="Reset">🧹</button>
+                    </div>
+                    <button onclick="calcGeoAngle()" style="width:100%; background:var(--s); color:white; border:none; padding:8px; border-radius:5px; cursor:pointer; font-weight:bold; margin-bottom:15px;">Winkel berechnen</button>
+                    <div id="geoAngleOut" style="margin-bottom:20px; background:#222; padding:10px; border-radius:5px; font-family:monospace;"></div>
+
+                    <h3 style="border-top:1px solid #555; padding-top:15px;">Dreiecksfläche (3 Punkte)</h3>
+                    <div style="display:flex; gap:5px; margin-bottom:5px; flex-wrap:wrap;">
+                        A: <input type="text" id="tri_x1" style="width:30px" placeholder="x">|<input type="text" id="tri_y1" style="width:30px" placeholder="y">
+                        B: <input type="text" id="tri_x2" style="width:30px" placeholder="x">|<input type="text" id="tri_y2" style="width:30px" placeholder="y">
+                        C: <input type="text" id="tri_x3" style="width:30px" placeholder="x">|<input type="text" id="tri_y3" style="width:30px" placeholder="y">
+                        <button class="btn-clear" onclick="['tri_x1','tri_y1','tri_x2','tri_y2','tri_x3','tri_y3'].forEach(id=>document.getElementById(id).value=''); document.getElementById('triOut').innerHTML='';" title="Reset">🧹</button>
+                    </div>
+                    <button onclick="calcTriangle()" style="width:100%; background:var(--s); color:white; border:none; padding:8px; border-radius:5px; cursor:pointer; font-weight:bold;">Fläche berechnen & Zeichnen</button>
+                    <div id="triOut" style="margin-top:10px; background:#222; padding:10px; border-radius:5px; font-family:monospace;"></div>
+                </div>
+
+                <div id="t_cards" class="t-cont">
+                    <h3>🎓 Lernkarten</h3>
+                    <p>Klicke auf die Karten, um die Erklärung aufzuklappen.</p>
+
+                    <button class="collapsible">📚 Mathe-Vokabeln für Profis</button>
+                    <div class="collapsible-content">
+                      <p>Diese Begriffe sind die Geheimsprache der Mathematik. Wenn du sie kennst, verstehst du alles besser.</p>
+                      <ul style="padding-left:20px; margin:0;">
+                        <li style="margin-bottom:8px;"><b>Koeffizient/Parameter (a,b,c,d):</b> Das sind einfach die Zahlen in den Eingabefeldern. Sie sind wie die "Regler" an einem Mischpult, mit denen du die Form und Position deiner Kurve veränderst.</li>
+                        <li style="margin-bottom:8px;"><b>Steigung (m oder c):</b> Stellt dir vor, du gehst auf der Linie. Die Steigung sagt dir, wie steil es ist. Bei einer Geraden (<code>y = <b>c</b>x + d</code>) ist es der Wert im Feld <b>c</b>. Eine große Zahl bedeutet "steil", eine kleine Zahl "flach".</li>
+                        <li style="margin-bottom:8px;"><b>Y-Achsenabschnitt (d):</b> Das ist der "Startpunkt" deiner Linie auf der senkrechten Y-Achse. Es ist immer der Wert im Feld <b>d</b>, weil dort x=0 ist. Man nennt ihn auch "Anfangswert".</li>
+                        <li style="margin-bottom:8px;"><b>Nullstelle:</b> Das ist der Punkt, an dem deine Linie den "Boden", also die waagerechte X-Achse, berührt. An diesem Punkt ist der y-Wert immer 0. Eine Funktion kann mehrere, eine oder gar keine Nullstellen haben.</li>
+                        <li style="margin-bottom:8px;"><b>Scheitelpunkt (S):</b> Das ist der allerhöchste oder allertiefste Punkt einer Parabel (einer U-Kurve). Wie die Spitze eines Berges oder der tiefste Punkt eines Tals.</li>
+                        <li style="margin-bottom:8px;"><b>Schnittpunkt:</b> Der Punkt, an dem sich zwei Linien kreuzen. Hier haben beide Funktionen exakt den gleichen x- und y-Wert.</li>
+                      </ul>
+                    </div>
+
+                    <button class="collapsible">💡 Tipps & Tricks: Parabeln ablesen</button>
+                    <div class="collapsible-content">
+                      <p>
+                        Eine Parabel aus einem Graphen abzulesen ist wie Detektivarbeit. Du suchst nach der <b>Scheitelpunktform: y = a(x - d)² + e</b>.
+                      </p>
+                      <p>
+                        <b>1. Finde den Scheitelpunkt (d | e):</b> Das ist der tiefste oder höchste Punkt der Kurve.
+                        <br>• Die x-Koordinate ist dein <b>d</b>.
+                        <br>• Die y-Koordinate ist dein <b>e</b>.
+                      </p>
+                      <p>
+                        <b>2. Finde die Steilheit (a):</b> Gehe vom Scheitelpunkt aus <b>einen Schritt nach rechts</b>. Wie viele Schritte musst du dann nach oben oder unten gehen, um wieder auf der Linie zu landen?
+                        <br>• 2 Schritte hoch? Dann ist <b>a = 2</b>.
+                        <br>• 0.5 Schritte hoch? Dann ist <b>a = 0.5</b>.
+                        <br>• 1 Schritt runter? Dann ist <b>a = -1</b>.
+                      </p>
+                    </div>
+
+                    <button class="collapsible">🍎 Tipps & Tricks: Freier Fall</button>
+                    <div class="collapsible-content">
+                      <p>
+                        Die typische Formel für den freien Fall lautet: <b>h(t) = -0.5 * g * t² + h₀</b>
+                      </p>
+                      <p>
+                        • <b>h(t)</b> ist die Höhe (y) nach einer bestimmten Zeit (t, also x).<br>
+                        • <b>g</b> ist die Erdbeschleunigung (ca. 9.81, oft auf 10 gerundet). Die Hälfte davon (also ca. 5) kommt in die Formel.<br>
+                        • Das <b>Minus</b> ist wichtig, weil es nach unten geht.<br>
+                        • <b>h₀</b> ist die Starthöhe (der y-Achsenabschnitt, also unser Feld <b>d</b>).
+                      </p>
+                      <p><b>Beispiel:</b> Ein Ball fällt von einem 80m hohen Turm. Die Formel ist <code>h(t) = -5t² + 80</code>. Gib also bei <b>b (x²)</b> eine <code>-5</code> und bei <b>d (Zahl)</b> eine <code>80</code> ein. Die Nullstelle verrät dir, wann der Ball auf dem Boden aufschlägt.</p>
+                      </p>
+                    </div>
+
+                    <button class="collapsible">🔄 Wie funktioniert der Profi-Umrechner?</button>
+                    <div class="collapsible-content">
+                      <p>
+                        Dieses Tool ist dein bester Freund, wenn eine Formel "falsch herum" dasteht, z.B. <code>-10x > 2y + 5</code>. Das Ziel ist immer, die Formel nach <b>y</b> aufzulösen, damit du sie oben eingeben kannst.
+                      </p>
+                      <ol style="padding-left:20px; margin:0;">
+                        <li>Gib die Werte genau so ein, wie sie in deiner Aufgabe stehen.</li>
+                        <li>Klicke auf "Berechnen & Krokodil drehen".</li>
+                        <li>Das Tool löst die Formel nach <b>y</b> auf und zeigt dir die richtigen Werte für die Felder <b>c (x)</b> und <b>d (Zahl)</b> an.</li>
+                      </ol>
+                      <p style="margin-top:10px;"><b>Der wichtigste Trick:</b> Wenn du durch eine negative Zahl vor dem <b>y</b> teilst oder mit ihr multiplizierst, <b>dreht sich das Krokodil-Zeichen um</b> (<code>&gt;</code> wird zu <code>&lt;</code>). Der Rechner macht das automatisch für dich!</p>
+                    </div>
+                </div>
+
+                <div id="t_physics" class="t-cont">
+                    <h3>🍎 Physik: Der freie Fall</h3>
+                    <p>Berechne Fallzeit und Geschwindigkeit (ohne Luftwiderstand).</p>
+                    <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+                        Höhe (m): <input type="text" id="phy_h" value="10" style="width:50px">
+                        g (m/s²): <input type="text" id="phy_g" value="9.81" style="width:50px">
+                        <button class="btn-clear" onclick="document.getElementById('phy_h').value='10'; document.getElementById('phyOut').innerHTML='';" title="Reset">🧹</button>
+                    </div>
+                    <button onclick="calcFreeFall()" style="width:100%; background:var(--s); color:white; border:none; padding:8px; border-radius:5px; cursor:pointer; font-weight:bold;">Berechnen & Zeichnen</button>
+                    <div id="phyOut" style="margin-top:10px; background:#222; padding:10px; border-radius:5px; font-family:monospace;"></div>
+                </div>
+            </div>
+            <div style="background:var(--pan); padding:20px; border-radius:12px; border:1px solid #444; margin-top:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <h3 style="margin:0;">📝 Notizblock</h3>
+                    <button onclick="clearNotes()" style="background:var(--err); color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer; font-size:0.8em;">🗑️ Löschen</button>
+                </div>
+                <textarea id="notesArea" style="width:100%; height:150px; background:#333; color:#eee; border:1px solid #555; border-radius:5px; padding:10px; font-family:inherit; resize:vertical; box-sizing: border-box;" placeholder="Hier ist Platz für deine Aufgaben..."></textarea>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const cv = document.getElementById('cv'); const ctx = cv.getContext('2d'); let sc = 25;
+    function zoom(f) {
+        sc *= f;
+        if(sc < 5) sc = 5; if(sc > 100) sc = 100; // Begrenzung damit man sich nicht verläuft
+        draw();
+    }
+    let solutionHidden = false;
+    let quizMode = 'intersect'; // 'intersect', 'vertex1'
+
+    let calcMethod = 'equal';
+    let wpCtx = null; // Word Problem Context
+
+    function setCalcMode(m) {
+        calcMethod = m;
+        ['equal', 'subst', 'add'].forEach(type => {
+            const btn = document.getElementById('btn_' + type);
+            if(btn) {
+                btn.style.background = m === type ? 'var(--p)' : 'transparent';
+                btn.style.color = m === type ? 'white' : '#aaa';
+            }
+        });
+        
+        const intro = document.getElementById('calcIntro');
+        if(m === 'equal') intro.innerHTML = "Beim <b>Gleichsetzungsverfahren</b> setzen wir beide Terme gleich (L1 = L2), da beide gleich y sind.";
+        else if(m === 'subst') intro.innerHTML = "Beim <b>Einsetzungsverfahren</b> setzen wir den Term von L1 an die Stelle von y in L2 ein.";
+        else intro.innerHTML = "Beim <b>Additionsverfahren</b> sorgen wir dafür, dass eine Variable (hier y) rausfällt, indem wir die Gleichungen voneinander abziehen (I - II).";
+        draw();
+    }
+
+    function showHelp(tabId, cardIndex) {
+        // 1. Finde den Tab-Button und klicke ihn, um zum richtigen Tab zu wechseln
+        const tabButton = document.querySelector(`.t-btn[onclick="tab('${tabId}')"]`);
+        if (tabButton && !tabButton.classList.contains('active')) {
+            tabButton.click();
+        }
+
+        // Kurze Verzögerung, damit der Tab sichtbar ist, bevor wir scrollen/klicken
+        setTimeout(() => {
+            const cards = document.getElementsByClassName('collapsible');
+            if (cards.length > cardIndex) {
+                const card = cards[cardIndex];
+                
+                // 2. Karte aufklappen, falls sie zu ist
+                if (!card.classList.contains('active')) { card.click(); }
+
+                // 3. Zur Karte scrollen
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }, 100);
+    }
+
+    function showSolution() { solutionHidden = false; document.getElementById('quiz-panel').style.display = 'none'; draw(); }
+    // Auto-Reveal bei manueller Eingabe: Sobald du tippst, wird die Lösung gezeigt
+    document.querySelectorAll('.ctrl input').forEach(el => el.addEventListener('input', () => { if(solutionHidden) showSolution(); }));
+
+    function tab(id) {
+        document.querySelectorAll('.t-cont').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.t-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active'); event.currentTarget.classList.add('active');
+        if(id === 't_table') updateTable();
+    }
+    function resetAllLines() {
+        // Alle Koeffizienten-Inputs im Kontrollbereich auf '0' setzen
+        document.querySelectorAll('.ctrl .i-row input[type="text"]').forEach(input => input.value = '0');
+        // Alle Operator-Inputs auf '=' setzen
+        document.querySelectorAll('.ctrl .op-input').forEach(input => input.value = '=');
+
+        document.getElementById('polyIn').value = ''; // Turbo-Eingabe auch leeren
+        draw();
+        updateTable();
+    }
+    function swapLines() {
+        ['a','b','c','d'].forEach(p => {
+            let v1 = document.getElementById(p+'1').value;
+            let v2 = document.getElementById(p+'2').value;
+            document.getElementById(p+'1').value = v2;
+            document.getElementById(p+'2').value = v1;
+        });
+        draw();
+    }
+    function randomTask() {
+        const type = document.getElementById('quizType').value;
+        const r = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+        // Reset
+        ['a1','b1','c1','d1','a2','b2','c2','d2','a3','b3','c3','d3','a4','b4','c4','d4'].forEach(id => document.getElementById(id).value = '0');
+        ['op1','op2','op3','op4'].forEach(id => document.getElementById(id).value = '=');
+        
+        if (type === 'lin' || (type === 'mix' && Math.random() < 0.6)) {
+            // Lineare Funktionen
+            document.getElementById('c1').value = r(-3, 3) || 1;
+            document.getElementById('d1').value = r(-4, 4);
+            document.getElementById('c2').value = r(-3, 3) || -1;
+            document.getElementById('d2').value = r(-4, 4);
+        } else if (type === 'par' || (type === 'mix' && Math.random() >= 0.6)) {
+            // Parabeln
+            document.getElementById('b1').value = Math.random() > 0.5 ? 1 : -1;
+            document.getElementById('c1').value = r(-2, 2);
+            document.getElementById('d1').value = r(-3, 1);
+            document.getElementById('c2').value = r(-2, 2);
+            document.getElementById('d2').value = r(0, 4);
+        } else if (type === 'ineq') {
+            // Ungleichungen
+            document.getElementById('op1').value = (Math.random()>0.5?'>':'<');
+            document.getElementById('c1').value = r(-2, 2) || 1;
+            document.getElementById('d1').value = r(-3, 3);
+            document.getElementById('op2').value = (Math.random()>0.5?'>':'<');
+            document.getElementById('c2').value = r(-2, 2) || -1;
+            document.getElementById('d2').value = r(-3, 3);
+        }
+        
+        // Quiz-Panel Logik
+        const qp = document.getElementById('quiz-panel');
+        const qLabel = document.getElementById('quiz-label');
+        const isPar1 = document.getElementById('b1').value != 0;
+
+        document.getElementById('quizX').value = ''; document.getElementById('quizY').value = '';
+        document.getElementById('quiz-msg').innerHTML = '';
+
+        if(isPar1) {
+            quizMode = 'vertex1';
+            qLabel.innerHTML = "✍️ Gesucht: Scheitelpunkt von L1 (Orange)";
+            qp.style.display = 'block';
+        } else {
+            quizMode = 'intersect';
+            qLabel.innerHTML = "✍️ Gesucht: Schnittpunkt (L1 & L2)";
+            qp.style.display = 'block';
+        }
+
+        solutionHidden = true; // Verstecke das Ergebnis
+        draw();
+        updateTable();
+    }
+    function clearIfZero(element) {
+        if (element.value === '0') {
+            element.value = '';
+        }
+    }
+    function restoreIfEmpty(element) {
+        if (element.value.trim() === '') {
+            element.value = '0';
+        }
+    }
+    function checkQuiz() {
+        const qx = cleanInput(document.getElementById('quizX').value, 'quizX');
+        const qy = cleanInput(document.getElementById('quizY').value, 'quizY');
+        const msg = document.getElementById('quiz-msg');
+        
+        const c1 = parseFloat(document.getElementById('c1').value);
+        const d1 = parseFloat(document.getElementById('d1').value);
+        const c2 = parseFloat(document.getElementById('c2').value);
+        const d2 = parseFloat(document.getElementById('d2').value);
+
+        let trueX = 0, trueY = 0, valid = false;
+
+        if(quizMode === 'intersect') {
+            if(c1 === c2) { msg.innerHTML = "⚠️ Die Linien sind parallel! Klick auf Lösung."; return; }
+            trueX = (d2 - d1) / (c1 - c2);
+            trueY = c1 * trueX + d1;
+            valid = true;
+        } else if(quizMode === 'vertex1') {
+            const a = parseFloat(document.getElementById('a1').value);
+            const b = parseFloat(document.getElementById('b1').value);
+            if(b === 0) { msg.innerHTML = "⚠️ Keine Parabel! Klick auf Lösung."; return; }
+            trueX = -c1 / (2 * b);
+            trueY = b * (trueX**2) + c1 * trueX + d1;
+            valid = true;
+        }
+
+        if(valid && Math.abs(qx - trueX) < 0.15 && Math.abs(qy - trueY) < 0.15) {
+            msg.innerHTML = "🎉 Richtig! Super gemacht!"; msg.style.color = "#27ae60";
+            setTimeout(showSolution, 1000);
+        } else {
+            msg.innerHTML = "❌ Leider falsch. Versuch's nochmal!"; msg.style.color = "#e74c3c";
+        }
+    }
+    function shareLink() {
+        const p = new URLSearchParams();
+        ['a1','b1','c1','d1','a2','b2','c2','d2','a3','b3','c3','d3','a4','b4','c4','d4', 'op1', 'op2', 'op3', 'op4'].forEach(id => p.set(id, document.getElementById(id).value));
+        const url = window.location.href.split('?')[0] + '?' + p.toString();
+        navigator.clipboard.writeText(url).then(() => {
+            const btn = document.querySelector('button[onclick="shareLink()"]');
+            const old = btn.innerHTML;
+            btn.innerHTML = "✅ Kopiert!";
+            setTimeout(() => btn.innerHTML = old, 2000);
+        }).catch(err => prompt("Kopiere diesen Link:", url));
+    }
+    // URL-Parameter laden beim Start
+    const urlParams = new URLSearchParams(window.location.search);
+    if(urlParams.has('a1')) {
+        ['a1','b1','c1','d1','a2','b2','c2','d2','a3','b3','c3','d3','a4','b4','c4','d4', 'op1', 'op2', 'op3', 'op4'].forEach(id => { if(urlParams.has(id)) document.getElementById(id).value = urlParams.get(id); });
+    }
+    // Diese Funktion ersetzt das alte eval() und warnt bei Fehlern
+    function cleanInput(val, id) {
+        let el = id ? document.getElementById(id) : null;
+        if(el) el.classList.remove('error');
+        if (!val) return 0;
+        
+        // 1. Falle: Komma statt Punkt (wird automatisch korrigiert)
+        if (val.includes(',')) {
+            val = val.replace(',', '.');
+            console.log("Komma zu Punkt korrigiert.");
+        }
+
+        // 2. Falle: Gemischte Brüche wie 8 3/8 (Leerzeichen wird zu +)
+        // Wir suchen nach einer Zahl, einem Leerzeichen und einem Bruch
+        val = val.trim().replace(/(\d+)\s+(\d+\/\d+)/g, '$1+$2');
+
+        try {
+            // Mathe-Funktionen verfügbar machen
+            const sqrt = Math.sqrt; const wurzel = Math.sqrt;
+
+            // Wir entfernen Krokodile für die Berechnung der Zahl
+            let calcVal = val.replace(/[<>=]/g, '').replace(/\^/g, '**');
+            let res = eval(calcVal);
+            if (isNaN(res)) throw "NaN";
+            return res;
+        } catch (e) {
+            if(el) el.classList.add('error');
+            return 0; // Bei totalem Quatsch geben wir 0 zurück
+        }
+    }
+    function solveSmart() {
+        // Holt die Werte: -10x > 2y + 0
+        let xVal = cleanInput(document.getElementById('sX').value, 'sX');
+        let sign = document.getElementById('sSign').value;
+        let yVal = cleanInput(document.getElementById('sY').value, 'sY') || 1;
+        let rVal = cleanInput(document.getElementById('sR').value, 'sR');
+
+        let out = document.getElementById('out');
+        out.style.display = 'block';
+
+        // Wir wollen y alleine: Also alles durch yVal teilen
+        let finalX = xVal / yVal;
+        let finalR = -rVal / yVal; // Vorzeichenwechsel, da r auf die andere Seite muss
+
+        // Krokodil-Logik: Wenn x > y, dann ist y < x
+        let finalSign = sign;
+        if (sign.includes('>')) finalSign = sign.replace('>', '<');
+        else if (sign.includes('<')) finalSign = sign.replace('<', '>');
+
+        // Wenn durch eine negative Zahl geteilt wird, dreht sich das Krokodil NOCHMAL (Mathe-Regel!)
+        if (yVal < 0) {
+            if (finalSign.includes('>')) finalSign = finalSign.replace('>', '<');
+            else if (finalSign.includes('<')) finalSign = finalSign.replace('<', '>');
+        }
+
+        out.innerHTML = `<b>Ergebnis für oben:</b><br>
+        Feld x (c): <span style="color:#f1c40f">${finalSign}${finalX.toFixed(2)}</span><br>
+        Feld Zahl (d): <span style="color:#f1c40f">${finalR.toFixed(2)}</span>`;
+    }
+    function calcOptimum() {
+        draw(); // Reset canvas
+        const mode = document.querySelector('input[name="optMode"]:checked').value;
+        const integerOnly = document.getElementById('optInteger').checked;
+
+        const parse = (id) => {
+            return { n: cleanInput(document.getElementById(id).value, id) };
+        };
+        const c1 = parse('c1'), d1 = parse('d1'), c2 = parse('c2'), d2 = parse('d2');
+        const zx = parse('optX').n, zy = parse('optY').n;
+
+        const check = (x, y, c, d, lineNum) => {
+            const val = c.n * x + d.n;
+            let op = document.getElementById('op' + lineNum).value;
+            op = op.replace('=>', '>=').replace('=<', '<=');
+            if(op.includes('>')) return y >= val - 0.01;
+            return y <= val + 0.01; 
+        };
+
+        let bestPoint = null;
+        let bestValue = (mode === 'max') ? -Infinity : Infinity;
+        
+        if (integerOnly) {
+            // --- Ganzzahlige Optimierung ---
+            const range = Math.ceil(250 / sc); // Sichtbaren Bereich nach ganzzahligen Punkten absuchen
+            for (let x = 0; x <= range; x++) {
+                for (let y = 0; y <= range; y++) {
+                    if (check(x, y, c1, d1, 1) && check(x, y, c2, d2, 2)) {
+                        const z = zx * x + zy * y;
+                        const isBetter = (mode === 'max') ? (z > bestValue) : (z < bestValue);
+                        if (isBetter) {
+                            bestValue = z;
+                            bestPoint = { x, y };
+                        }
+                    }
+                }
+            }
+        } else {
+            // --- Standard-Optimierung (mit Kommazahlen) ---
+            let pts = [{x:0, y:0}, {x:0, y:d1.n}, {x:0, y:d2.n}];
+            if(Math.abs(c1.n) > 1e-9) pts.push({x: -d1.n/c1.n, y: 0});
+            if(Math.abs(c2.n) > 1e-9) pts.push({x: -d2.n/c2.n, y: 0});
+            if(Math.abs(c1.n - c2.n) > 1e-9) {
+                const sx = (d2.n - d1.n) / (c1.n - c2.n);
+                pts.push({x: sx, y: c1.n * sx + d1.n});
+            }
+
+            pts.forEach(p => {
+                if(p.x >= -0.01 && p.y >= -0.01 && check(p.x, p.y, c1, d1, 1) && check(p.x, p.y, c2, d2, 2)) {
+                    const z = zx * p.x + zy * p.y;
+                    const isBetter = (mode === 'max') ? (z > bestValue) : (z < bestValue);
+                    if(isBetter) {
+                        bestValue = z;
+                        bestPoint = p;
+                    }
+                    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(250+p.x*sc, 250-p.y*sc, 3, 0, Math.PI*2); ctx.fill();
+                }
+            });
+        }
+
+        const out = document.getElementById('optOut');
+        if(bestPoint) {
+            const label = mode === 'max' ? 'Maximaler' : 'Minimaler';
+            const marker = mode === 'max' ? 'MAX' : 'MIN';
+            const xStr = integerOnly ? bestPoint.x : bestPoint.x.toFixed(2);
+            const yStr = integerOnly ? bestPoint.y : bestPoint.y.toFixed(2);
+            const valStr = integerOnly ? bestValue : bestValue.toFixed(2);
+
+            out.innerHTML = `<b>Beste Lösung:</b> (${xStr} | ${yStr})<br><b>${label} Wert:</b> ${valStr}`;
+            const px = 250 + bestPoint.x * sc, py = 250 - bestPoint.y * sc;
+            ctx.strokeStyle = '#f1c40f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI*2); ctx.stroke();
+            ctx.fillStyle = '#f1c40f'; ctx.font = "bold 12px Arial"; ctx.fillText(marker, px+12, py-5);
+        } else { out.innerHTML = `Kein gültiger Bereich (x,y >= 0)${integerOnly ? ' für ganzzahlige Lösung' : ''}.`; }
+    }
+    function calcDist() {
+        const x1 = cleanInput(document.getElementById('dx1').value, 'dx1');
+        const y1 = cleanInput(document.getElementById('dy1').value, 'dy1');
+        const x2 = cleanInput(document.getElementById('dx2').value, 'dx2');
+        const y2 = cleanInput(document.getElementById('dy2').value, 'dy2');
+        
+        const d = Math.sqrt((x2-x1)**2 + (y2-y1)**2);
+        
+        // Mittelpunkt
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+
+        let mText = "", eqText = "";
+        if(Math.abs(x2-x1) < 1e-9) {
+            mText = "Senkrecht (m undefiniert)";
+            eqText = `x = ${x1}`;
+        } else {
+            const m = (y2-y1)/(x2-x1);
+            const n = y1 - m*x1;
+            const nStr = n >= 0 ? `+ ${n.toFixed(2)}` : `- ${Math.abs(n).toFixed(2)}`;
+            mText = `Steigung m: ${m.toFixed(2)}`;
+            eqText = `y = ${m.toFixed(2)}x ${nStr}`;
+        }
+        
+        document.getElementById('distOut').innerHTML = `<b>Abstand:</b> <span style="color:#f1c40f">${d.toFixed(3)} LE</span><br>
+        <b>Mittelpunkt:</b> M(${mx.toFixed(2)} | ${my.toFixed(2)})<br>
+        <b>Gerade:</b> ${eqText}<br>
+        <span style="font-size:0.85em; color:#aaa;">${mText}</span>`;
+        
+        draw(); // Refresh canvas to clear old drawings
+        // Draw line and points
+        ctx.strokeStyle = '#f1c40f'; ctx.setLineDash([5,5]); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(250+x1*sc, 250-y1*sc); ctx.lineTo(250+x2*sc, 250-y2*sc); ctx.stroke();
+        ctx.setLineDash([]); ctx.fillStyle = '#f1c40f';
+        ctx.beginPath(); ctx.arc(250+x1*sc, 250-y1*sc, 4, 0, Math.PI*2); ctx.fill(); ctx.fillText("P1", 250+x1*sc+5, 250-y1*sc-5);
+        ctx.beginPath(); ctx.arc(250+x2*sc, 250-y2*sc, 4, 0, Math.PI*2); ctx.fill(); ctx.fillText("P2", 250+x2*sc+5, 250-y2*sc-5);
+        
+        // Mittelpunkt zeichnen
+        ctx.fillStyle = '#3498db'; 
+        ctx.beginPath(); ctx.arc(250+mx*sc, 250-my*sc, 4, 0, Math.PI*2); ctx.fill(); ctx.fillText("M", 250+mx*sc+5, 250-my*sc-5);
+    }
+    function draw() {
+        const mid = 250; 
+        const range = Math.ceil(250 / sc); // Berechnet wie viele Gitterlinien wir brauchen
+        
+        // Dynamische Schrittweite: Verhindert Überlappen beim Rauszoomen
+        let step = 1;
+        if (sc < 20) step = 2;
+        if (sc < 10) step = 5;
+
+        ctx.fillStyle = 'white'; ctx.fillRect(0,0,500,500);
+        ctx.strokeStyle = '#ddd'; ctx.beginPath();
+        for(let i=-range; i<=range; i++) {
+            ctx.moveTo(mid+i*sc,0); ctx.lineTo(mid+i*sc,500);
+            ctx.moveTo(0,mid+i*sc); ctx.lineTo(500,mid+i*sc);
+            
+            // Beschriftung nur zeichnen, wenn der Platz reicht (i durch step teilbar)
+            if(i % step === 0) {
+                ctx.fillStyle = '#888'; ctx.font = '10px Arial';
+                if(i!==0) { ctx.fillText(i, mid+i*sc+2, mid-2); ctx.fillText(-i, mid+2, mid+i*sc-2); }
+                else { ctx.fillText("0", mid+2, mid-2); }
+            }
+        }
+        ctx.stroke();
+        ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.setLineDash([]); ctx.beginPath();
+        ctx.moveTo(mid,0); ctx.lineTo(mid,500); ctx.moveTo(0,mid); ctx.lineTo(500,mid); ctx.stroke();
+        
+        if(solutionHidden) {
+            ctx.fillStyle = "#333"; ctx.font = "bold 20px Arial"; ctx.textAlign = "center";
+            ctx.fillText("❓ Aufgabe aktiv", 250, 200);
+            ctx.font = "14px Arial"; ctx.fillText("Rechne selbst & klicke 'Lösung'", 250, 230);
+            ctx.textAlign = "start";
+            document.getElementById('intersects').innerHTML = "Schnittpunkte: 🔒";
+            document.getElementById('angle-info').innerHTML = "Winkel: 🔒";
+            document.getElementById('roots').innerHTML = "Nullstellen: 🔒";
+            document.getElementById('extrema-info').innerHTML = "Extrempunkte: 🔒";
+            return; // Hier brechen wir ab, damit nichts gezeichnet wird
+        }
+
+        const linesConf = [{ids:['a1','b1','c1','d1'], opId: 'op1', col:'#e67e22', bg:'rgba(230,126,34,0.2)', t:'textL1'}, 
+                           {ids:['a2','b2','c2','d2'], opId: 'op2', col:'#3498db', bg:'rgba(52,152,219,0.2)', t:'textL2'},
+                           {ids:['a3','b3','c3','d3'], opId: 'op3', col:'#9b59b6', bg:'rgba(155,89,182,0.2)', t:'textL3'},
+                           {ids:['a4','b4','c4','d4'], opId: 'op4', col:'#1abc9c', bg:'rgba(26,188,156,0.2)', t:'textL4'}];
+
+        const lines = linesConf.map(conf => {
+            let vals = [];
+            try {
+                vals = conf.ids.map(id => ({ n: cleanInput(document.getElementById(id).value, id) }));
+            } catch(e) { vals = [{n:0},{n:0},{n:0},{n:0}]; }
+
+            let opVal = document.getElementById(conf.opId).value;
+            opVal = opVal.replace('=>', '>=').replace('=<', '<=');
+            const hasSign = opVal.includes('<') || opVal.includes('>');
+            const signInfo = {
+                strict: hasSign && !opVal.includes('='),
+                isGreater: opVal.includes('>'),
+                hasSign: hasSign,
+                sign: opVal.match(/[<>]=?/)?.[0] || '='
+            };
+            return {conf, vals, signInfo};
+        });
+
+        lines.forEach(({conf, vals, signInfo}) => {
+            let points = [];
+            for(let x=-(range+1); x<=(range+1); x+=0.1) {
+                let y = vals[0].n*(x**3) + vals[1].n*(x**2) + vals[2].n*x + vals[3].n;
+                points.push({x: mid+x*sc, y: mid-y*sc});
+            }
+
+            // Shading (Einfärben)
+            if(signInfo.hasSign) {
+                ctx.fillStyle = conf.bg;
+                ctx.beginPath();
+                ctx.moveTo(points[0].x, points[0].y);
+                points.forEach(p => ctx.lineTo(p.x, p.y));
+                if(signInfo.isGreater) { ctx.lineTo(points[points.length-1].x, 0); ctx.lineTo(points[0].x, 0); }
+                else { ctx.lineTo(points[points.length-1].x, 500); ctx.lineTo(points[0].x, 500); }
+                ctx.fill();
+            }
+
+            ctx.strokeStyle = conf.col; ctx.setLineDash(signInfo.strict ? [5,5] : []); ctx.lineWidth = 3; ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            points.forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.stroke();
+            
+            // Schöne Formatierung (0er Werte ausblenden)
+            let terms = [];
+            const [a, b, c, d] = vals.map(v => v.n);
+            if (a !== 0) terms.push(a + "x³");
+            if (b !== 0) terms.push((b > 0 && terms.length ? "+ " : "") + b + "x²");
+            if (c !== 0) terms.push((c > 0 && terms.length ? "+ " : "") + c + "x");
+            if (d !== 0 || terms.length === 0) terms.push((d > 0 && terms.length ? "+ " : "") + d);
+            
+            let formula = terms.join(" ").replace(/\+ -/g, "- "); 
+            let sign = signInfo.sign;
+            const txtEl = document.getElementById(conf.t);
+            if(txtEl) txtEl.innerText = `y ${sign} ${formula}`;
+            if(terms.length === 0 && txtEl) txtEl.innerText = ""; // Leere Linien ausblenden
+        });
+
+        calcIntersections(lines[0].vals, lines[1].vals);
+        calcRoots(lines);
+        calcLinearSteps(lines);
+        calcExtrema(lines);
+        calcInflection(lines);
+        calcArea(lines);
+    }
+
+    function calcIntersections(v1, v2) {
+        const out = document.getElementById('intersects');
+        out.innerHTML = '<b>Schnittpunkte:</b> ';
+        const getY = (v, x) => v[0].n*(x**3) + v[1].n*(x**2) + v[2].n*x + v[3].n;
+        const range = 250/sc + 1;
+        let foundPoints = [];
+
+        for(let x = -range; x <= range; x += 0.05) {
+            const y1a = getY(v1, x), y2a = getY(v2, x);
+            const y1b = getY(v1, x+0.05), y2b = getY(v2, x+0.05);
+            const diffA = y1a - y2a;
+            const diffB = y1b - y2b;
+            
+            if (diffA * diffB <= 0 && Math.abs(diffA) > 1e-9) {
+                const frac = Math.abs(diffA) / (Math.abs(diffA) + Math.abs(diffB)) || 0;
+                const rx = x + (frac * 0.05);
+                if (!foundPoints.some(p => Math.abs(p.x - rx) < 0.1)) {
+                    const ry = getY(v1, rx);
+                    foundPoints.push({x: rx, y: ry});
+                    ctx.fillStyle = '#9b59b6'; ctx.beginPath(); ctx.arc(250 + rx*25, 250 - ry*25, 6, 0, 2*Math.PI); ctx.fill();
+                    out.innerHTML += `<span style="background:white; padding:2px 6px; border-radius:4px; margin:0 4px; box-shadow:0 1px 2px rgba(0,0,0,0.1);">x: ${rx.toFixed(2)} | y: ${ry.toFixed(2)}</span>`;
+                }
+            }
+        }
+        if(foundPoints.length === 0) out.innerHTML += "Keine im sichtbaren Bereich";
+    }
+
+    function calcRoots(lines) {
+        const out = document.getElementById('roots');
+        out.innerHTML = '<b>Nullstellen (y=0):</b> ';
+        
+        lines.forEach((line, i) => {
+            let found = [];
+            const v = line.vals;
+            const getY = x => v[0].n*(x**3) + v[1].n*(x**2) + v[2].n*x + v[3].n;
+            const range = 250/sc + 1;
+            
+            for(let x=-range; x<=range; x+=0.05) {
+                let y1 = getY(x), y2 = getY(x+0.05);
+                if(y1*y2 <= 0 && Math.abs(y1-y2) > 1e-9) {
+                    let rx = x + (Math.abs(y1)/(Math.abs(y1)+Math.abs(y2)))*0.05;
+                    if(!found.some(r=>Math.abs(r-rx)<0.1)) {
+                        found.push(rx);
+                        ctx.fillStyle = line.conf.col; ctx.beginPath(); ctx.arc(250+rx*25, 250, 4, 0, 2*Math.PI); ctx.fill();
+                    }
+                }
+            }
+            if(found.length) out.innerHTML += `<span style="color:${line.conf.col}; margin-left:10px;"><b>L${i+1}:</b> ${found.map(n=>n.toFixed(2)).join(', ')}</span>`;
+        });
+    }
+
+    function calcLinearSteps(lines) {
+        const out = document.getElementById('calcOut');
+        const angleOut = document.getElementById('angle-info');
+        if(!out) return;
+        
+        const l1 = lines[0].vals.map(v=>v.n);
+        const l2 = lines[1].vals.map(v=>v.n);
+        
+        // Check if linear: a=0, b=0
+        const isLin1 = l1[0] === 0 && l1[1] === 0;
+        const isLin2 = l2[0] === 0 && l2[1] === 0;
+        
+        if(isLin1 && isLin2) {
+            const c1 = l1[2], d1 = l1[3];
+            const c2 = l2[2], d2 = l2[3];
+
+            // Winkelberechnung
+            const denominator = 1 + c1 * c2;
+            let angle = 0;
+            if (denominator !== 0) {
+                angle = Math.atan(Math.abs((c2 - c1) / denominator)) * (180 / Math.PI);
+            } else {
+                angle = 90; // Senkrecht
+            }
+            angleOut.innerHTML = `<b>Winkel:</b> <span style="background:white; padding:2px 6px; border-radius:4px; margin:0 4px;">${angle.toFixed(2)}°</span>`;
+
+            if(c1 !== c2) {
+                const x = (d2 - d1) / (c1 - c2);
+                const y = c1 * x + d1;
+                out.innerHTML = `<b>Rechnung:</b><br>${c1}x + ${d1} = ${c2}x + ${d2}<br>| -${c2}x | -${d1}<br> ${(c1-c2).toFixed(2)}x = ${(d2-d1).toFixed(2)}<br>| : ${(c1-c2).toFixed(2)}<br>&rarr; <b>x = ${x.toFixed(2)}</b><br>Einsetzen: y = ${c1}*${x.toFixed(2)} + ${d1} = <b>${y.toFixed(2)}</b>`;
+            } else { 
+                out.innerHTML = "Die Linien sind parallel."; 
+                angleOut.innerHTML = `<b>Winkel:</b> <span style="background:white; padding:2px 6px; border-radius:4px; margin:0 4px;">0.00°</span>`;
+            }
+        } else { 
+            out.innerHTML = "Live-Rechnung nur für Geraden (a=0, b=0)."; 
+            angleOut.innerHTML = '<b>Winkel:</b> Nur für Geraden berechenbar.';
+        }
+    }
+
+    function calcExtrema(lines) {
+        const out = document.getElementById('extrema-info');
+        if(!out) return;
+        out.innerHTML = '<b>Extrempunkte (Hoch/Tief):</b> ';
+
+        lines.forEach((line, i) => {
+            const [a, b, c, d] = line.vals.map(v => v.n);
+            // f'(x) = 3ax^2 + 2bx + c
+            const A = 3*a, B = 2*b, C = c;
+            let points = [];
+
+            if (Math.abs(A) > 1e-9) { // Kubisch
+                const disk = B*B - 4*A*C;
+                if (disk > 0) {
+                    points.push((-B + Math.sqrt(disk)) / (2*A));
+                    points.push((-B - Math.sqrt(disk)) / (2*A));
+                }
+            } else if (Math.abs(B) > 1e-9) { // Parabel
+                points.push(-C / B);
+            }
+
+            points.forEach(x => {
+                const y = a*(x**3) + b*(x**2) + c*x + d;
+                const f2 = 6*a*x + 2*b; // f''(x)
+                let type = (Math.abs(A) < 1e-9) ? (b > 0 ? "T" : "H") : (f2 < -1e-9 ? "H" : (f2 > 1e-9 ? "T" : "S"));
+                
+                if(type !== "S") {
+                    out.innerHTML += `<span style="color:${line.conf.col}; margin-left:10px;"><b>L${i+1}:</b> ${type}(${x.toFixed(2)} | ${y.toFixed(2)})</span>`;
+                    ctx.fillStyle = line.conf.col; ctx.beginPath();
+                    if(type === "H") { ctx.moveTo(250+x*sc, 250-y*sc-5); ctx.lineTo(250+x*sc-4, 250-y*sc+3); ctx.lineTo(250+x*sc+4, 250-y*sc+3); }
+                    else { ctx.moveTo(250+x*sc, 250-y*sc+5); ctx.lineTo(250+x*sc-4, 250-y*sc-3); ctx.lineTo(250+x*sc+4, 250-y*sc-3); }
+                    ctx.fill();
+                }
+            });
+        });
+    }
+
+    function calcInflection(lines) {
+        const out = document.getElementById('inflection-info');
+        if(!out) return;
+        out.innerHTML = '<b>Wendepunkte:</b> ';
+
+        lines.forEach((line, i) => {
+            const [a, b, c, d] = line.vals.map(v => v.n);
+            if (Math.abs(a) > 1e-9) { // Nur bei Grad 3
+                const x = -b / (3*a);
+                const y = a*(x**3) + b*(x**2) + c*x + d;
+                out.innerHTML += `<span style="color:${line.conf.col}; margin-left:10px;"><b>L${i+1}:</b> W(${x.toFixed(2)} | ${y.toFixed(2)})</span>`;
+                ctx.strokeStyle = line.conf.col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(250+x*sc, 250-y*sc, 4, 0, 2*Math.PI); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(250+x*sc-3, 250-y*sc-3); ctx.lineTo(250+x*sc+3, 250-y*sc+3); ctx.moveTo(250+x*sc+3, 250-y*sc-3); ctx.lineTo(250+x*sc-3, 250-y*sc+3); ctx.stroke();
+            }
+        });
+    }
+
+    function calcArea(lines) {
+        const out = document.getElementById('area-info');
+        if(!out) return;
+        
+        const v1 = lines[0].vals.map(v => v.n);
+        const v2 = lines[1].vals.map(v => v.n);
+        const d = v1.map((val, i) => val - v2[i]); // Differenz-Polynom (L1 - L2)
+        
+        // Stammfunktion der Differenz: F(x) = Integral(L1 - L2)
+        const F = x => (d[0]/4)*(x**4) + (d[1]/3)*(x**3) + (d[2]/2)*(x**2) + d[3]*x;
+        const diffY = x => d[0]*(x**3) + d[1]*(x**2) + d[2]*x + d[3];
+        // Helper für Zeichnung
+        const getY1 = x => v1[0]*(x**3) + v1[1]*(x**2) + v1[2]*x + v1[3];
+        const getY2 = x => v2[0]*(x**3) + v2[1]*(x**2) + v2[2]*x + v2[3];
+        const mid = 250;
+
+        // Schnittstellen suchen (Range -20 bis 20 für relevante Schulaufgaben)
+        let roots = [];
+        for(let x = -20; x <= 20; x += 0.05) {
+            if(diffY(x) * diffY(x+0.05) <= 0) { // Vorzeichenwechsel gefunden
+                let r = x + (Math.abs(diffY(x)) / (Math.abs(diffY(x)) + Math.abs(diffY(x+0.05)))) * 0.05;
+                if(!roots.some(rt => Math.abs(rt - r) < 0.1)) roots.push(r);
+            }
+        }
+        roots.sort((a,b) => a-b);
+
+        if(roots.length < 2) {
+            out.innerHTML = '<b>Fläche:</b> Keine geschlossene Fläche (braucht mind. 2 Schnittpunkte).';
+            return;
+        }
+
+        let area = 0;
+        ctx.fillStyle = 'rgba(46, 204, 113, 0.2)'; // Zartes Grün für die Fläche
+
+        // Fläche zwischen allen aufeinanderfolgenden Schnittpunkten aufsummieren
+        for(let i=0; i<roots.length-1; i++) {
+            const r1 = roots[i];
+            const r2 = roots[i+1];
+            area += Math.abs(F(r2) - F(r1));
+
+            // Fläche zeichnen
+            ctx.beginPath();
+            for(let x = r1; x <= r2; x += 0.05) {
+                ctx.lineTo(mid + x*sc, mid - getY1(x)*sc);
+            }
+            ctx.lineTo(mid + r2*sc, mid - getY1(r2)*sc);
+            for(let x = r2; x >= r1; x -= 0.05) {
+                ctx.lineTo(mid + x*sc, mid - getY2(x)*sc);
+            }
+            ctx.lineTo(mid + r1*sc, mid - getY2(r1)*sc);
+            ctx.fill();
+        }
+        
+        out.innerHTML = `<b>Fläche (Integral):</b> <span style="background:white; padding:2px 6px; border-radius:4px; margin:0 4px;">${area.toFixed(3)} FE</span> (zwischen Schnittpunkten)`;
+    }
+
+    function saveCanvas() {
+        const link = document.createElement('a');
+        link.download = 'mathe-graph.png';
+        link.href = cv.toDataURL();
+        link.click();
+    }
+    function exportCSV() {
+        let csv = "x;Linie 1 (Orange);Linie 2 (Blau);Linie 3 (Lila);Linie 4 (Türkis)\n";
+        const getVal = (id) => cleanInput(document.getElementById(id).value, id);
+        
+        const l1 = [getVal('a1'), getVal('b1'), getVal('c1'), getVal('d1')];
+        const l2 = [getVal('a2'), getVal('b2'), getVal('c2'), getVal('d2')];
+        const l3 = [getVal('a3'), getVal('b3'), getVal('c3'), getVal('d3')];
+        const l4 = [getVal('a4'), getVal('b4'), getVal('c4'), getVal('d4')];
+        const calc = (v, x) => v[0]*(x**3) + v[1]*(x**2) + v[2]*x + v[3];
+
+        for(let x=-10; x<=10; x+=0.5) {
+            let y1 = calc(l1, x).toFixed(2).replace('.', ',');
+            let y2 = calc(l2, x).toFixed(2).replace('.', ',');
+            let y3 = calc(l3, x).toFixed(2).replace('.', ',');
+            let y4 = calc(l4, x).toFixed(2).replace('.', ',');
+            csv += `${x.toString().replace('.', ',')};${y1};${y2};${y3};${y4}\n`;
+        }
+        
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "wertetabelle.csv";
+        link.click();
+    }
+    function calcIntegralManual() {
+        const idx = parseInt(document.getElementById('intLine').value);
+        const x1 = cleanInput(document.getElementById('intStart').value, 'intStart');
+        const x2 = cleanInput(document.getElementById('intEnd').value, 'intEnd');
+        
+        // Koeffizienten holen
+        const ids = [['a1','b1','c1','d1'], ['a2','b2','c2','d2'], ['a3','b3','c3','d3'], ['a4','b4','c4','d4']][idx];
+        const vals = ids.map(id => cleanInput(document.getElementById(id).value));
+        const [a, b, c, d] = vals;
+
+        // Helper für schöne Formel-Ausgabe
+        const fmt = (n, p) => {
+            if(Math.abs(n) < 1e-9) return "";
+            let s = (n >= 0) ? " + " : " - ";
+            let v = Math.abs(n);
+            v = parseFloat(v.toFixed(3)); 
+            if(v === 1 && p > 0) v = ""; // 1x -> x
+            let px = p === 0 ? "" : (p === 1 ? "x" : "x^" + p);
+            return s + v + px;
+        };
+        const build = (arr) => {
+            let s = arr.join("").trim();
+            if(s.startsWith("+ ")) return s.substring(2);
+            if(s.startsWith("- ")) return "-" + s.substring(2);
+            return s || "0";
+        };
+
+        let fStr = build([fmt(a,3), fmt(b,2), fmt(c,1), fmt(d,0)]);
+        let dStr = build([fmt(3*a,2), fmt(2*b,1), fmt(c,0)]);
+        let FStr = build([fmt(a/4,4), fmt(b/3,3), fmt(c/2,2), fmt(d,1)]);
+
+        // Stammfunktion F(x)
+        const F = x => (a/4)*(x**4) + (b/3)*(x**3) + (c/2)*(x**2) + d*x;
+        
+        const res = F(x2) - F(x1);
+        
+        document.getElementById('intOut').innerHTML = `
+        <div style="margin-bottom:10px; border-bottom:1px solid #444; padding-bottom:10px;">
+            <div style="color:#aaa; font-size:0.8em;">Funktion f(x):</div> <div style="color:#fff; margin-bottom:5px;">${fStr}</div>
+            <div style="color:#aaa; font-size:0.8em;">Ableitung f'(x):</div> <div style="color:#e74c3c; margin-bottom:5px;">${dStr}</div>
+            <div style="color:#aaa; font-size:0.8em;">Stammfunktion F(x):</div> <div style="color:#f1c40f;">${FStr}</div>
+        </div>
+        <b>Integral (Fläche):</b> <span style="color:#f1c40f">${res.toFixed(3)} FE</span><br>
+        <span style="font-size:0.85em; color:#aaa;">∫ f(x) dx von ${x1} bis ${x2}</span>`;
+
+        draw(); // Canvas resetten
+        
+        // Fläche einzeichnen
+        const mid = 250;
+        const getY = x => a*(x**3) + b*(x**2) + c*x + d;
+        
+        ctx.fillStyle = 'rgba(241, 196, 15, 0.3)'; ctx.beginPath();
+        ctx.moveTo(mid + x1*sc, mid); // Start auf der Achse
+        for(let x = Math.min(x1,x2); x <= Math.max(x1,x2); x += 0.05) { ctx.lineTo(mid + x*sc, mid - getY(x)*sc); }
+        ctx.lineTo(mid + x2*sc, mid); ctx.lineTo(mid + x1*sc, mid); ctx.fill();
+    }
+    function applyPoly(id) {
+        let s = document.getElementById('polyIn').value;
+        if(!s) return;
+        let res = {a:0, b:0, c:0, d:0};
+
+        // NEU: Erst auf Scheitelpunktform prüfen, z.B. 4(x+1)^2-3
+        const vertexCoeffs = parseVertexForm(s);
+        if (vertexCoeffs) {
+            res.b = vertexCoeffs.b;
+            res.c = vertexCoeffs.c;
+            res.d = vertexCoeffs.d;
+        } else {
+            // Fallback: Standard-Polynom-Parser
+            s = s.toLowerCase().replace(/\s/g, '').replace(',', '.').replace(/\*/g, '');
+            s = s.replace(/([a-z0-9)])-/g, '$1+-');
+            
+            let parts = s.split('+');
+            parts.forEach(p => {
+                if(!p) return;
+                let type = 'd';
+                if(p.includes('x^3')) type = 'a';
+                else if(p.includes('x^2')) type = 'b';
+                else if(p.includes('x')) type = 'c';
+                
+                let numStr = p.split('x')[0];
+                let val = (type !== 'd' && (numStr === '' || numStr === '+')) ? 1 : 
+                          (type !== 'd' && numStr === '-') ? -1 : cleanInput(numStr);
+                res[type] += val;
+            });
+        }
+        
+        ['a','b','c','d'].forEach(k => document.getElementById(k+id).value = res[k]);
+        draw();
+    }
+
+    function parseVertexForm(s) {
+        s = s.replace(/\s/g, '').replace(',', '.');
+        if (!s.includes('(x') || !s.includes(')^2')) return null;
+
+        try {
+            let a, h, k;
+            const bracket_start = s.indexOf('(x');
+            const bracket_end = s.indexOf(')^2');
+
+            let a_part = s.substring(0, bracket_start).replace('*','');
+            if (a_part === '' || a_part === '+') a = 1; else if (a_part === '-') a = -1; else a = parseFloat(a_part);
+
+            const h_part = s.substring(bracket_start + 2, bracket_end);
+            h = -parseFloat(h_part); // Es ist (x-h), also Vorzeichen umdrehen
+
+            let k_part = s.substring(bracket_end + 3);
+            k = k_part ? parseFloat(k_part) : 0;
+            
+            if(isNaN(a) || isNaN(h) || isNaN(k)) return null;
+
+            // Umrechnung: y = a(x-h)^2 + k  =>  y = ax^2 - 2ahx + ah^2 + k
+            return { b: a, c: -2 * a * h, d: a * h * h + k };
+        } catch(e) { return null; }
+    }
+
+    // Notizen automatisch speichern
+    const nArea = document.getElementById('notesArea');
+    if(nArea) {
+        nArea.value = localStorage.getItem('mathNotes') || "";
+        nArea.addEventListener('input', () => localStorage.setItem('mathNotes', nArea.value));
+    }
+
+    function importPQ() {
+        const a = cleanInput(document.getElementById('a1').value);
+        const b = cleanInput(document.getElementById('b1').value);
+        const c = cleanInput(document.getElementById('c1').value);
+        const d = cleanInput(document.getElementById('d1').value);
+
+        if(Math.abs(a) > 1e-9) { alert("L1 ist eine Kurve 3. Grades (x³), keine Parabel!"); return; }
+        if(Math.abs(b) < 1e-9) { alert("L1 ist eine Gerade, keine Parabel!"); return; }
+
+        const p = c / b;
+        const q = d / b;
+        
+        document.getElementById('pq_p').value = parseFloat(p.toFixed(3));
+        document.getElementById('pq_q').value = parseFloat(q.toFixed(3));
+        calcPQ();
+    }
+
+    function calcPQ() {
+        const p = cleanInput(document.getElementById('pq_p').value, 'pq_p');
+        const q = cleanInput(document.getElementById('pq_q').value, 'pq_q');
+        
+        const disk = (p/2)**2 - q;
+        const pHalf = p/2;
+        
+        let out = `<b>Rechnung:</b><br>x₁,₂ = -(${parseFloat(p.toFixed(3))}/2) ± √(${parseFloat(pHalf.toFixed(3))}² - ${parseFloat(q.toFixed(3))})<br>`;
+        out += `x₁,₂ = -${parseFloat(pHalf.toFixed(3))} ± √(${parseFloat(disk.toFixed(3))})<br>`;
+        
+        if(disk > 0) {
+            const root = Math.sqrt(disk);
+            out += `<span style="color:#27ae60">x₁ = ${(-pHalf + root).toFixed(2)}</span> | <span style="color:#27ae60">x₂ = ${(-pHalf - root).toFixed(2)}</span>`;
+        } else if(Math.abs(disk) < 1e-9) {
+            out += `<span style="color:#f1c40f">x = ${(-pHalf).toFixed(2)} (Doppelte Nullstelle)</span>`;
+        } else {
+            out += `<span style="color:#e74c3c">Keine Lösung (Diskriminante < 0)</span>`;
+        }
+        document.getElementById('pqOut').innerHTML = out;
+    }
+
+    function importABC() {
+        const a = cleanInput(document.getElementById('a1').value); // x^3
+        const b = cleanInput(document.getElementById('b1').value); // x^2 (Das ist unser a)
+        const c = cleanInput(document.getElementById('c1').value); // x (Das ist unser b)
+        const d = cleanInput(document.getElementById('d1').value); // Zahl (Das ist unser c)
+
+        if(Math.abs(a) > 1e-9) { alert("L1 ist eine Kurve 3. Grades (x³), keine Parabel!"); return; }
+        if(Math.abs(b) < 1e-9) { alert("L1 ist eine Gerade, keine Parabel!"); return; }
+
+        document.getElementById('abc_a').value = parseFloat(b.toFixed(3));
+        document.getElementById('abc_b').value = parseFloat(c.toFixed(3));
+        document.getElementById('abc_c').value = parseFloat(d.toFixed(3));
+        calcABC();
+    }
+
+    function calcABC() {
+        const a = cleanInput(document.getElementById('abc_a').value, 'abc_a');
+        const b = cleanInput(document.getElementById('abc_b').value, 'abc_b');
+        const c = cleanInput(document.getElementById('abc_c').value, 'abc_c');
+        
+        if(Math.abs(a) < 1e-9) { document.getElementById('abcOut').innerHTML = "Keine quadratische Gleichung (a=0)."; return; }
+
+        const disk = b*b - 4*a*c;
+        const root = Math.sqrt(Math.abs(disk));
+        
+        let out = `<b>Rechnung:</b><br>x₁,₂ = (-${b} ± √(${b}² - 4*${a}*${c})) / (2*${a})<br>`;
+        out += `x₁,₂ = (-${b} ± √(${disk.toFixed(2)})) / ${2*a}<br>`;
+        
+        if(disk > 0) {
+            out += `<span style="color:#27ae60">x₁ = ${((-b + root)/(2*a)).toFixed(2)}</span> | <span style="color:#27ae60">x₂ = ${((-b - root)/(2*a)).toFixed(2)}</span>`;
+        } else if(Math.abs(disk) < 1e-9) {
+            out += `<span style="color:#f1c40f">x = ${(-b/(2*a)).toFixed(2)} (Doppelte Nullstelle)</span>`;
+        } else {
+            out += `<span style="color:#e74c3c">Keine Lösung (Diskriminante < 0)</span>`;
+        }
+        document.getElementById('abcOut').innerHTML = out;
+    }
+
+    function clearNotes() {
+        if(confirm("Notizen wirklich löschen?")) {
+            document.getElementById('notesArea').value = "";
+            localStorage.removeItem('mathNotes');
+        }
+    }
+
+    function updateTable() {
+        const sEl = document.getElementById('tblStart');
+        const eEl = document.getElementById('tblEnd');
+        const stEl = document.getElementById('tblStep');
+        const start = sEl ? cleanInput(sEl.value, 'tblStart') : -5;
+        const end = eEl ? cleanInput(eEl.value, 'tblEnd') : 5;
+        const step = stEl ? Math.abs(cleanInput(stEl.value, 'tblStep')) || 1 : 1;
+
+        let html = "<tr><th>x</th><th style='color:var(--p)'>L1</th><th style='color:var(--s)'>L2</th><th style='color:var(--l3)'>L3</th><th style='color:var(--l4)'>L4</th></tr>";
+        
+        const calc = (id, x) => {
+            const a = cleanInput(document.getElementById('a'+id).value);
+            const b = cleanInput(document.getElementById('b'+id).value);
+            const c = cleanInput(document.getElementById('c'+id).value);
+            const d = cleanInput(document.getElementById('d'+id).value);
+            return (a*(x**3) + b*(x**2) + c*x + d);
+        };
+
+        let count = 0;
+        for(let x=Math.min(start, end); x<=Math.max(start, end) + 0.000001; x+=step) {
+            if(count++ > 200) { html += "<tr><td colspan='5'>... (zu viele Werte)</td></tr>"; break; }
+            let xv = parseFloat(x.toFixed(4));
+            html += `<tr><td><b>${xv}</b></td>
+            <td>${calc(1,xv).toFixed(2).replace('.',',')}</td>
+            <td>${calc(2,xv).toFixed(2).replace('.',',')}</td>
+            <td>${calc(3,xv).toFixed(2).replace('.',',')}</td>
+            <td>${calc(4,xv).toFixed(2).replace('.',',')}</td></tr>`;
+        }
+        document.getElementById('valTable').innerHTML = html;
+    }
+
+    function exportTableCSV() {
+        const start = cleanInput(document.getElementById('tblStart').value);
+        const end = cleanInput(document.getElementById('tblEnd').value);
+        const step = Math.abs(cleanInput(document.getElementById('tblStep').value)) || 1;
+
+        let csv = "x;Linie 1 (Orange);Linie 2 (Blau);Linie 3 (Lila);Linie 4 (Türkis)\n";
+        const calc = (id, x) => {
+            const a = cleanInput(document.getElementById('a'+id).value);
+            const b = cleanInput(document.getElementById('b'+id).value);
+            const c = cleanInput(document.getElementById('c'+id).value);
+            const d = cleanInput(document.getElementById('d'+id).value);
+            return (a*(x**3) + b*(x**2) + c*x + d);
+        };
+
+        for(let x=Math.min(start, end); x<=Math.max(start, end) + 0.000001; x+=step) {
+             let xv = parseFloat(x.toFixed(4));
+             let r = [xv, calc(1,xv), calc(2,xv), calc(3,xv), calc(4,xv)];
+             csv += r.map(n => n.toString().replace('.', ',')).join(';') + "\n";
+        }
+        
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "wertetabelle_custom.csv";
+        link.click();
+    }
+
+    function calcGeoAngle() {
+        const m1 = cleanInput(document.getElementById('geo_m1').value, 'geo_m1');
+        const m2 = cleanInput(document.getElementById('geo_m2').value, 'geo_m2');
+        
+        const denom = 1 + m1 * m2;
+        let angle;
+        if (Math.abs(denom) < 1e-9) angle = 90;
+        else angle = Math.atan(Math.abs((m1 - m2) / denom)) * (180 / Math.PI);
+        
+        document.getElementById('geoAngleOut').innerHTML = `<b>Schnittwinkel:</b> <span style="color:#f1c40f">${angle.toFixed(2)}°</span>`;
+    }
+
+    function calcTriangle() {
+        const x1 = cleanInput(document.getElementById('tri_x1').value, 'tri_x1');
+        const y1 = cleanInput(document.getElementById('tri_y1').value, 'tri_y1');
+        const x2 = cleanInput(document.getElementById('tri_x2').value, 'tri_x2');
+        const y2 = cleanInput(document.getElementById('tri_y2').value, 'tri_y2');
+        const x3 = cleanInput(document.getElementById('tri_x3').value, 'tri_x3');
+        const y3 = cleanInput(document.getElementById('tri_y3').value, 'tri_y3');
+
+        const area = 0.5 * Math.abs(x1*(y2 - y3) + x2*(y3 - y1) + x3*(y1 - y2));
+        
+        // Seitenlängen berechnen (Quadrate für Pythagoras)
+        const dSq = (xa, ya, xb, yb) => (xa-xb)**2 + (ya-yb)**2;
+        const a2 = dSq(x2,y2,x3,y3), b2 = dSq(x1,y1,x3,y3), c2 = dSq(x1,y1,x2,y2);
+        const a = Math.sqrt(a2), b = Math.sqrt(b2), c = Math.sqrt(c2);
+        const u = a + b + c;
+
+        // Schwerpunkt berechnen
+        const sx = (x1 + x2 + x3) / 3;
+        const sy = (y1 + y2 + y3) / 3;
+
+        // Rechtwinkligkeit prüfen
+        const isRight = [Math.abs(a2+b2-c2), Math.abs(a2+c2-b2), Math.abs(b2+c2-a2)].some(v => v < 1e-4);
+        const rightText = isRight ? "<span style='color:#27ae60'>Ja</span>" : "Nein";
+
+        // Umkreis berechnen
+        const D = 2 * (x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2));
+        let circText = "n.a.";
+        let ux = 0, uy = 0, R = 0;
+        
+        if (Math.abs(D) > 1e-9) {
+            ux = ((x1**2 + y1**2) * (y2 - y3) + (x2**2 + y2**2) * (y3 - y1) + (x3**2 + y3**2) * (y1 - y2)) / D;
+            uy = ((x1**2 + y1**2) * (x3 - x2) + (x2**2 + y2**2) * (x1 - x3) + (x3**2 + y3**2) * (x2 - x1)) / D;
+            R = Math.sqrt((ux - x1)**2 + (uy - y1)**2);
+            circText = `M(${ux.toFixed(2)}|${uy.toFixed(2)}), r=${R.toFixed(2)}`;
+        }
+
+        // Inkreis berechnen
+        const ix = (a*x1 + b*x2 + c*x3) / u;
+        const iy = (a*y1 + b*y2 + c*y3) / u;
+        const ir = (2 * area) / u;
+        const inCircText = `M(${ix.toFixed(2)}|${iy.toFixed(2)}), r=${ir.toFixed(2)}`;
+
+        document.getElementById('triOut').innerHTML = `<b>Fläche:</b> <span style="color:#f1c40f">${area.toFixed(3)} FE</span><br>
+        <b>Umfang:</b> ${u.toFixed(3)} LE<br><b>Schwerpunkt:</b> S(${sx.toFixed(2)} | ${sy.toFixed(2)})<br>
+        <b>Rechtwinklig:</b> ${rightText}<br><b>Umkreis:</b> ${circText}<br><b>Inkreis:</b> ${inCircText}`;
+
+        draw(); 
+        const mid = 250;
+        ctx.fillStyle = 'rgba(230, 126, 34, 0.3)'; ctx.strokeStyle = '#e67e22'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(mid + x1*sc, mid - y1*sc);
+        ctx.lineTo(mid + x2*sc, mid - y2*sc);
+        ctx.lineTo(mid + x3*sc, mid - y3*sc);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        
+        ctx.fillStyle = '#fff'; ctx.font = "12px Arial";
+        ctx.fillText("A", mid + x1*sc + 5, mid - y1*sc - 5);
+        ctx.fillText("B", mid + x2*sc + 5, mid - y2*sc - 5);
+        ctx.fillText("C", mid + x3*sc + 5, mid - y3*sc - 5);
+
+        // Schwerpunkt einzeichnen
+        ctx.fillStyle = '#3498db'; ctx.beginPath(); ctx.arc(mid + sx*sc, mid - sy*sc, 4, 0, Math.PI*2); ctx.fill();
+        ctx.fillText("S", mid + sx*sc + 5, mid - sy*sc - 5);
+
+        // Umkreis zeichnen
+        if (Math.abs(D) > 1e-9) {
+            ctx.strokeStyle = 'rgba(52, 152, 219, 0.4)'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.arc(mid + ux*sc, mid - uy*sc, R*sc, 0, Math.PI*2); ctx.stroke();
+            ctx.fillStyle = '#3498db'; ctx.beginPath(); ctx.arc(mid + ux*sc, mid - uy*sc, 2, 0, Math.PI*2); ctx.fill();
+        }
+
+        // Inkreis zeichnen
+        if (ir > 1e-9) {
+            ctx.strokeStyle = 'rgba(46, 204, 113, 0.6)'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.arc(mid + ix*sc, mid - iy*sc, ir*sc, 0, Math.PI*2); ctx.stroke();
+            ctx.fillStyle = '#27ae60'; ctx.beginPath(); ctx.arc(mid + ix*sc, mid - iy*sc, 2, 0, Math.PI*2); ctx.fill();
+        }
+
+        // Höhen einzeichnen (Rot gestrichelt)
+        const drawH = (px, py, ax, ay, bx, by) => {
+            const dx = bx - ax, dy = by - ay;
+            if (dx*dx + dy*dy < 1e-9) return;
+            const t = ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy);
+            ctx.strokeStyle = 'rgba(231, 76, 60, 0.5)'; ctx.setLineDash([2, 2]); ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(mid + px*sc, mid - py*sc);
+            ctx.lineTo(mid + (ax + t * dx)*sc, mid - (ay + t * dy)*sc); ctx.stroke(); ctx.setLineDash([]);
+        };
+        drawH(x1, y1, x2, y2, x3, y3);
+        drawH(x2, y2, x1, y1, x3, y3);
+        drawH(x3, y3, x1, y1, x2, y2);
+    }
+
+    function calcFreeFall() {
+        const h = cleanInput(document.getElementById('phy_h').value, 'phy_h');
+        const g = cleanInput(document.getElementById('phy_g').value, 'phy_g');
+        
+        if(h <= 0 || g <= 0) { document.getElementById('phyOut').innerHTML = "Bitte positive Werte eingeben."; return; }
+        
+        const t = Math.sqrt(2*h/g);
+        const v = Math.sqrt(2*g*h);
+        const v_kmh = v * 3.6;
+        
+        document.getElementById('phyOut').innerHTML = `<b>Fallzeit:</b> <span style="color:#f1c40f">${t.toFixed(2)} s</span><br>
+        <b>Aufprall:</b> ${v.toFixed(2)} m/s (${v_kmh.toFixed(1)} km/h)`;
+        
+        if(confirm("Soll der Fall graphisch dargestellt werden? (x=Zeit, y=Höhe)")) {
+            resetAllLines();
+            document.getElementById('b1').value = (-0.5 * g).toFixed(2);
+            document.getElementById('d1').value = h;
+            document.getElementById('op1').value = '>=';
+            draw();
+            document.getElementById('textL1').innerText = `h(t) = ${h} - 0.5*${g}*t²`;
+        }
+    }
+
+    function solveWordProblem() {
+        const n1 = document.getElementById('wp_n1').value || "Angebot 1";
+        const d1 = cleanInput(document.getElementById('wp_d1').value, 'wp_d1');
+        const c1 = cleanInput(document.getElementById('wp_c1').value, 'wp_c1');
+        
+        const n2 = document.getElementById('wp_n2').value || "Angebot 2";
+        const d2 = cleanInput(document.getElementById('wp_d2').value, 'wp_d2');
+        const c2 = cleanInput(document.getElementById('wp_c2').value, 'wp_c2');
+        
+        const u = document.getElementById('wp_u').value || "Einheiten";
+
+        // Werte setzen
+        resetAllLines();
+        document.getElementById('c1').value = c1; document.getElementById('d1').value = d1;
+        document.getElementById('c2').value = c2; document.getElementById('d2').value = d2;
+
+        wpCtx = { n1, n2, u }; // Kontext speichern für den Antwortsatz
+        draw();
+        document.getElementById('calcOut').scrollIntoView({behavior: 'smooth'});
+    }
+
+    // Lernkarten-Accordion
+    const coll = document.getElementsByClassName("collapsible");
+    for (let i = 0; i < coll.length; i++) {
+      coll[i].addEventListener("click", function() {
+        this.classList.toggle("active");
+        const content = this.nextElementSibling;
+        if (content.style.maxHeight) {
+          content.style.maxHeight = null;
+        } else {
+          content.style.maxHeight = content.scrollHeight + "px";
+        }
+      });
+    }
+    draw();
+</script>
+</body>
+</html> 
